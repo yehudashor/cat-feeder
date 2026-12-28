@@ -1,5 +1,5 @@
 name: Release APK
-# Tag v<versionName> → tests → APK signed with Yehuda's one key → GitHub Release (Obtainium updates the phone).
+# Tag v<versionName> → tests → APK signed with this app's own key → GitHub Release (Obtainium updates the phone).
 on:
   push:
     tags: ['v*']
@@ -8,8 +8,9 @@ permissions:
   contents: read
 
 env:
-  # The one signing certificate of all of Yehuda's apps. Never change the key: Android refuses updates signed differently.
-  CERT_SHA256: 9dc568a330b4af07c2eef952d607fd68c8f5b524d62dfe0d2b1ff64e8ca4df4d
+  # This app's own signing certificate (created 2026-12-28, valid to 2056). Never change the key: Android refuses
+  # updates signed differently, and the phone would need a fresh install.
+  CERT_SHA256: e8f71265531bb3c02ad14fedcb1585754e8d03c2577e173e29d8ab3621b23ab2
 
 jobs:
   test:

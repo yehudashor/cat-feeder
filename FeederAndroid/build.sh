@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the signed APK without Gradle: aapt2 -> javac -> d8 -> zipalign -> apksigner.
 # Needs: ANDROID_HOME (platform 35, build-tools 35.0.0), JDK 17, KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS
-# (KEY_PASSWORD defaults to KEYSTORE_PASSWORD). The key is Yehuda's one signing key; it never enters the repo.
+# (KEY_PASSWORD defaults to KEYSTORE_PASSWORD). The key is this app's own signing key; it never enters the repo.
 set -euo pipefail
 cd "$(dirname "$0")"
 BT="$ANDROID_HOME/build-tools/35.0.0"

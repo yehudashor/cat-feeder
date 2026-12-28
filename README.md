@@ -56,8 +56,8 @@
 
 - בדיקות: `npm ci && npm test`. הבדיקה `FeederAndroid/test/ui.test.js` מריצה את המסך האמיתי בדפדפן מול מאכיל מדומה, ונכשלת אם בטקסט הגלוי של המסכים הראשיים נשארה מילה שאינה בעברית. היא לא מכסה הודעות שגיאה, תוויות נגישות או את הקוד ב-`Java`, והמאכיל המדומה לא מוכיח שהמאכיל האמיתי מקבל כתיבה.
 - בנייה: `FeederAndroid/build.sh`, בלי `Gradle`.
-- שחרור, לפי `SHIP-AN-APP.md` שבמאגר `yehudashor/app-template`: מעלים את `versionCode` ואת `versionName` ב-`FeederAndroid/AndroidManifest.xml`, דוחפים ל-`main`, ויוצרים תגית `v` עם אותו מספר גרסה. התהליך `Release APK` בונה, חותם במפתח האחד של כל האפליקציות של יהודה, בודק את טביעת התעודה ומפרסם `Release`. `Obtainium` מעדכן את הטלפון.
-- שלושת הסודות `KEYSTORE_B64`, `KEYSTORE_PASSWORD` ו-`KEY_ALIAS` מוגדרים במאגר, עם אותם ערכים כמו ב-`yehudashor/cattaste-pro`.
+- שחרור, לפי `SHIP-AN-APP.md` שבמאגר `yehudashor/app-template`: מעלים את `versionCode` ואת `versionName` ב-`FeederAndroid/AndroidManifest.xml`, דוחפים ל-`main`, ויוצרים תגית `v` עם אותו מספר גרסה. התהליך `Release APK` בונה, חותם במפתח של האפליקציה, בודק את טביעת התעודה ומפרסם `Release`. `Obtainium` מעדכן את הטלפון.
+- לאפליקציה יש מפתח חתימה משלה, שנוצר ב-28.12.2026 ותקף עד 2056. טביעת התעודה: `e8f71265531bb3c02ad14fedcb1585754e8d03c2577e173e29d8ab3621b23ab2`. הוא מוגדר במאגר בשלושת הסודות `KEYSTORE_B64`, `KEYSTORE_PASSWORD` ו-`KEY_ALIAS`. אי אפשר לקרוא סוד בחזרה מ-`GitHub`, ולכן צריך לשמור עותק גיבוי של המפתח מחוץ למאגר.
 - אסור לשנות את שם החבילה `com.yehudashor.catfeeder` או את מפתח החתימה.
 
 התקנה בטלפון:
