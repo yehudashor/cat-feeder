@@ -1,0 +1,31 @@
+name: CI
+# Every push: the tests, and a build signed with a throwaway key to prove the app compiles. No secrets here.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - run: npm ci && npx playwright install --with-deps chromium && npm test
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with: { distribution: temurin, java-version: 17 }
+      - name: Build with a throwaway key
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SM" --licenses > /dev/null || true
+          [ -d "$SDK/platforms/android-35" ] || "$SM" --install "platforms;android-35"
+          [ -d "$SDK/build-tools/35.0.0" ] || "$SM" --install "build-tools;35.0.0"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/ci.jks" -storepass ci-only -keypass ci-only -alias ci \
+            -keyalg RSA -keysize 2048 -validity 1 -dname "CN=ci only"
+          ANDROID_HOME="$SDK" KEYSTORE_PATH="$RUNNER_TEMP/ci.jks" KEYSTORE_PASSWORD=ci-only KEY_ALIAS=ci bash FeederAndroid/build.sh

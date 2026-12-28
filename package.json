@@ -1,0 +1,6 @@
+{
+  "name": "cat-feeder",
+  "private": true,
+  "scripts": { "test": "node FeederAndroid/test/plan.test.js && node FeederAndroid/test/ui.test.js" },
+  "devDependencies": { "playwright": "1.63.0" }
+}

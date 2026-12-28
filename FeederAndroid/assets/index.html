@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>喂食器</title>
+<title>מאכיל החתולים</title>
 <style>
   :root {
     --bg: #F7F1E8; --card: #FFFFFF; --ink: #3B2A20; --muted: #7A6656; --line: #F1EAE1;
@@ -30,7 +30,7 @@
   html, body { touch-action: pan-y; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
-    font: 16px/1.45 "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+    font: 16px/1.45 system-ui, sans-serif;
   }
   button { font: inherit; color: inherit; cursor: pointer; }
   .num { font-family: "Nunito", system-ui, sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -100,7 +100,7 @@
   .meal-row { display: flex; align-items: center; gap: 14px; }
   .micon { width: 44px; height: 44px; border-radius: 14px; background: var(--soft); color: var(--primary); display: flex; align-items: center; justify-content: center; flex: none; }
   .meal.off .micon { background: var(--chip); color: var(--off-ink); }
-  .mtext { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; background: none; border: 0; padding: 0; }
+  .mtext { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: start; background: none; border: 0; padding: 0; }
   .mtime { font-size: 30px; line-height: 1.1; }
   .meal.off .mtime { color: var(--off-ink); }
   .msub { font-size: 13px; color: var(--muted); }
@@ -112,7 +112,7 @@
   }
   .stepper { display: flex; align-items: center; gap: 4px; background: var(--field); border-radius: 22px; padding: 2px; }
   .stepper button { width: 40px; height: 40px; border-radius: 20px; border: 0; background: var(--card); font-size: 20px; font-weight: 700; }
-  .stepper span { min-width: 54px; text-align: center; font-size: 16px; font-weight: 700; }
+  .stepper span { min-width: 76px; text-align: center; font-size: 16px; font-weight: 700; }
   .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
   .day { height: 40px; border-radius: 20px; border: 0; background: var(--chip); font-size: 14px; font-weight: 700; }
   .day.on { background: var(--primary); color: #fff; }
@@ -152,7 +152,7 @@
   .c.sel { box-shadow: inset 0 0 0 2px var(--primary); }
   .legend { display: flex; align-items: center; gap: 6px; padding: 4px 4px 0; font-size: 11px; color: var(--muted); }
   .legend i { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
-  .legend .cov-note { margin-left: auto; }
+  .legend .cov-note { margin-inline-start: auto; }
   .daycard { margin-top: 12px; padding: 18px; }
   .daycard h2, .trend h2 { margin: 0; font-size: 17px; font-weight: 900; }
   .dayhead { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 6px; }
@@ -166,7 +166,7 @@
   .seg { display: inline-flex; background: var(--field); border-radius: 12px; padding: 3px; }
   .seg button { height: 32px; padding: 0 12px; border-radius: 9px; border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; }
   .seg button.on { background: var(--card); color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgba(59,42,32,.12); }
-  .chartbox { position: relative; }
+  .chartbox { position: relative; direction: ltr; }
   .chartbox svg { display: block; width: 100%; }
   .chartbox text { fill: var(--muted); font-size: 11px; font-family: "Nunito", system-ui, sans-serif; }
   .tip {
@@ -190,7 +190,7 @@
 
   /* setup */
   .setup-steps { margin-top: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-  .setup-steps ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.55; }
+  .setup-steps ol { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.55; }
   .setup-steps b { font-weight: 700; }
   .form { margin-top: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
   .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
@@ -211,7 +211,7 @@
   .devs { display: flex; flex-direction: column; gap: 8px; }
   .dev {
     display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 0; width: 100%;
-    background: var(--field); text-align: left;
+    background: var(--field); text-align: start;
   }
   .dev.on { box-shadow: 0 0 0 2px var(--primary); background: var(--soft); }
   .dev .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -222,8 +222,16 @@
   .kv { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
   .kv:first-of-type { border-top: 0; }
   .kv span:first-child { color: var(--muted); }
-  .kv span:last-child { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+  .kv span:last-child { font-weight: 700; text-align: end; overflow-wrap: anywhere; }
   .danger { border: 0; background: none; color: var(--err); font-size: 14px; font-weight: 700; padding: 12px 0; }
+
+  .check { width: 26px; height: 26px; border-radius: 13px; border: 2px solid var(--off); flex: none; margin: 9px; }
+  .check.on { border: 8px solid var(--primary); }
+  .bulk { margin-top: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .brow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .brow .btn-soft { padding: 0; }
+  .btn-soft.bad { color: var(--err); }
+  .btn-soft:disabled, .link:disabled, .stepper button:disabled { opacity: .4; }
 
   .msg {
     position: fixed; left: 16px; right: 16px; top: 14px; padding: 12px 14px; border-radius: 14px;
@@ -237,23 +245,23 @@
 <div class="msg" id="msg" role="status"></div>
 
 <main>
-  <!-- ============ 喂食 ============ -->
+  <!-- ============ feed ============ -->
   <section id="tab-feed">
     <div class="head">
       <div>
         <div class="sub" id="dateLine"></div>
-        <h1 id="title">橘猫的喂食器</h1>
-        <div class="status" id="state"><span class="dot"></span><span>读取中…</span></div>
+        <h1 id="title">מאכיל החתולים</h1>
+        <div class="status" id="state"><span class="dot"></span><span>קורא…</span></div>
       </div>
       <div style="display:flex;gap:8px">
-        <button class="round" id="openSettings" aria-label="设置"></button>
-        <button class="round" id="refresh" aria-label="刷新"></button>
+        <button class="round" id="openSettings" aria-label="הגדרות"></button>
+        <button class="round" id="refresh" aria-label="רענון"></button>
       </div>
     </div>
 
     <div class="card hero">
       <div class="hero-top">
-        <svg width="104" height="96" viewBox="0 0 104 96" role="img" aria-label="橘猫插画">
+        <svg width="104" height="96" viewBox="0 0 104 96" role="img" aria-label="איור של חתול">
           <ellipse cx="52" cy="90" rx="40" ry="5" fill="#F1E6D6" opacity=".7"></ellipse>
           <path d="M22 86 C18 60 28 44 52 44 C76 44 86 60 82 86 Z" fill="#E8833A"></path>
           <path d="M40 86 C40 70 45 62 52 62 C59 62 64 70 64 86 Z" fill="#FBEBD9"></path>
@@ -273,8 +281,8 @@
           <path d="M86 88 L98 88 L95 80 L89 80 Z" fill="#C9B8A6"></path>
         </svg>
         <div>
-          <div class="sub">今天已吃</div>
-          <div><span class="num big" id="todayP">–</span> <span style="font-size:16px;font-weight:700">份</span></div>
+          <div class="sub">אכלו היום</div>
+          <div><span class="num big" id="todayP">–</span> <span style="font-size:16px;font-weight:700">מנות</span></div>
           <div class="sub" id="todaySub">&nbsp;</div>
         </div>
       </div>
@@ -282,124 +290,141 @@
     </div>
 
     <div class="feedzone">
-      <button class="feedbtn" id="feedBtn" aria-label="立即喂食"></button>
+      <button class="feedbtn" id="feedBtn" aria-label="האכלה עכשיו"></button>
       <div class="chips" id="chips"></div>
     </div>
 
     <div class="duo">
       <div class="card mini">
-        <div class="k"><span id="icClock"></span><span>下一餐</span></div>
+        <div class="k"><span id="icClock"></span><span>הארוחה הבאה</span></div>
         <div class="v" id="nextMeal">–</div>
         <div class="s" id="nextSub">&nbsp;</div>
       </div>
       <div class="card mini">
-        <div class="k">悬浮喂食按钮</div>
+        <div class="k">כפתור האכלה צף</div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-          <span class="v" id="floatLabel">已关闭</span>
-          <button class="switch" id="floatSwitch" aria-label="悬浮喂食按钮开关"><span></span></button>
+          <span class="v" id="floatLabel">כבוי</span>
+          <button class="switch" id="floatSwitch" aria-label="הפעלת הכפתור הצף"><span></span></button>
         </div>
-        <div class="s">在监控等 App 上点一下喂 1 份</div>
+        <div class="s">נגיעה אחת מעל כל אפליקציה מוציאה מנה</div>
       </div>
     </div>
   </section>
 
-  <!-- ============ 计划 ============ -->
+  <!-- ============ plan ============ -->
   <section id="tab-plan" hidden>
     <div class="head" style="align-items:flex-end">
       <div>
-        <h1>定时计划</h1>
+        <h1>לוח הארוחות</h1>
         <div class="sub" id="planSub">&nbsp;</div>
       </div>
-      <button class="btn-dark" id="add"></button>
+      <div style="display:flex;gap:8px">
+        <button class="btn-soft" id="selMode">בחירה</button>
+        <button class="btn-dark" id="add"></button>
+      </div>
     </div>
-    <div class="meals" id="meals"><div class="empty">读取中…</div></div>
-    <button class="link" id="undo" hidden>撤销上次保存</button>
+    <div class="card bulk" id="bulk" hidden></div>
+    <div class="meals" id="meals"><div class="empty">קורא…</div></div>
+    <button class="link" id="undo" hidden>ביטול השמירה האחרונה</button>
+    <div class="card form" style="margin-top:18px">
+      <label class="field">הוספת כמה ארוחות יחד
+        <input id="qTimes" inputmode="text" autocomplete="off" placeholder="למשל 07:00, 12:30, 19:00">
+      </label>
+      <button class="btn-soft" id="qAdd">הוסף את כולן</button>
+    </div>
+    <div class="card form">
+      <span class="elabel">לוחות שמורים</span>
+      <div id="presets"></div>
+      <label class="field">שמירת הלוח שעל המסך בשם
+        <span class="pw"><input id="pName" autocomplete="off" placeholder="למשל שגרה, חופשה"><button id="pSave" type="button">שמור</button></span>
+      </label>
+    </div>
   </section>
 
-  <!-- ============ 记录 ============ -->
+  <!-- ============ history ============ -->
   <section id="tab-hist" hidden>
-    <div class="head"><div><h1>投喂记录</h1></div></div>
+    <div class="head"><div><h1>יומן האכלות</h1></div></div>
     <div class="mnav" id="hNav">
       <div class="grp">
-        <button id="hPrev" aria-label="上个月"></button>
+        <button id="hPrev" aria-label="החודש הקודם"></button>
         <span class="ml" id="hMonthLabel"></span>
-        <button id="hNext" aria-label="下个月"></button>
+        <button id="hNext" aria-label="החודש הבא"></button>
       </div>
-      <button class="link" id="hNow" hidden style="padding:8px 4px">回到本月</button>
+      <button class="link" id="hNow" hidden style="padding:8px 4px">חזרה לחודש הנוכחי</button>
       <span class="sub" id="hSync" style="font-size:12px"></span>
     </div>
     <div class="tiles" id="hTiles"></div>
     <div class="card calcard">
       <div class="cal" id="hCal"></div>
       <div class="legend">
-        <span>少</span><i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i><span>多</span>
+        <span>מעט</span><i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i><span>הרבה</span>
         <span class="cov-note" id="hCov"></span>
       </div>
     </div>
     <div class="card daycard" id="hDay"></div>
     <div class="card trend">
       <div class="trend-head">
-        <h2>投喂趋势</h2>
+        <h2>מגמה</h2>
         <div style="display:flex;gap:6px">
-          <span class="seg" id="hDimSeg"><button data-v="day" class="on">按日</button><button data-v="month">按月</button></span>
-          <span class="seg" id="hStyleSeg"><button data-v="bar" class="on" aria-label="柱状图">柱状</button><button data-v="line" aria-label="折线图">折线</button></span>
+          <span class="seg" id="hDimSeg"><button data-v="day" class="on">לפי יום</button><button data-v="month">לפי חודש</button></span>
+          <span class="seg" id="hStyleSeg"><button data-v="bar" class="on" aria-label="תרשים עמודות">עמודות</button><button data-v="line" aria-label="תרשים קו">קו</button></span>
         </div>
       </div>
       <div class="chartbox" id="hChart"></div>
       <p class="note" id="hNote"></p>
     </div>
   </section>
-  <!-- ============ 设置 / 首次连接 ============ -->
+  <!-- ============ setup ============ -->
   <section id="tab-setup" hidden>
     <div class="head">
       <div>
-        <h1 id="setupTitle">连接你的喂食器</h1>
-        <div class="sub" id="setupSub">填一次就好，凭据只保存在这台手机上</div>
+        <h1 id="setupTitle">חיבור המאכיל</h1>
+        <div class="sub" id="setupSub">ממלאים פעם אחת. הפרטים נשמרים מוצפנים רק בטלפון הזה</div>
       </div>
-      <button class="round" id="setupClose" aria-label="关闭设置" hidden></button>
+      <button class="round" id="setupClose" aria-label="סגירת ההגדרות" hidden></button>
     </div>
 
     <div class="card form" id="setupCurrent" hidden>
       <div>
-        <div class="kv"><span>喂食器</span><span id="curDevice"></span></div>
-        <div class="kv"><span>Access ID</span><span id="curId"></span></div>
-        <div class="kv"><span>数据中心</span><span id="curDc"></span></div>
+        <div class="kv"><span>מאכיל</span><span id="curDevice"></span></div>
+        <div class="kv"><span>מזהה גישה</span><span id="curId"></span></div>
+        <div class="kv"><span>מרכז נתונים</span><span id="curDc"></span></div>
       </div>
-      <button class="btn-soft" id="changeCfg">更换账号或设备</button>
-      <button class="danger" id="clearCfg">清除这台手机上的配置</button>
+      <button class="btn-soft" id="changeCfg">החלפת חשבון או מכשיר</button>
+      <button class="danger" id="clearCfg">מחיקת ההגדרות מהטלפון הזה</button>
     </div>
 
     <div id="setupForm">
       <div class="card setup-steps" id="setupSteps">
         <ol>
-          <li>在电脑上登录<b>涂鸦开发者平台</b>，创建一个「智能家居」云项目，数据中心选和你 App 账号相同的区域。</li>
-          <li>在项目的「设备」里选「关联 App 账号」，用<b>智能生活</b> App 扫码授权。</li>
-          <li>在项目概览里复制 <b>Access ID</b> 和 <b>Access Secret</b>，填到下面。</li>
+          <li>במחשב, באתר המפתחים של <b>טויה</b>, פותחים פרויקט ענן מסוג בית חכם, במרכז הנתונים של החשבון שלך.</li>
+          <li>בפרויקט, בלשונית המכשירים, מקשרים את חשבון האפליקציה בסריקת קוד מתוך האפליקציה של טויה.</li>
+          <li>מעמוד הפרויקט מעתיקים לכאן את שני ערכי מפתח ההרשאה: <b>מזהה הגישה</b> ו<b>המפתח הסודי</b>.</li>
         </ol>
-        <button class="btn-soft" id="openTuya" style="align-self:flex-start">打开涂鸦开发者平台</button>
+        <button class="btn-soft" id="openTuya" style="align-self:flex-start">פתיחת אתר המפתחים של טויה</button>
       </div>
       <div class="card form">
-        <label class="field">Access ID
-          <input id="fId" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="例如 abcd1234efgh5678ijkl">
+        <label class="field">מזהה גישה
+          <input id="fId" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="עשרים תווים">
         </label>
-        <label class="field">Access Secret
-          <span class="pw"><input id="fSecret" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="32 位字符"><button id="fShow" type="button">显示</button></span>
-          <span class="hint" id="fSecretHint" hidden>不修改的话留空即可</span>
+        <label class="field">מפתח סודי
+          <span class="pw"><input id="fSecret" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="32 תווים"><button id="fShow" type="button">הצג</button></span>
+          <span class="hint" id="fSecretHint" hidden>אם לא משנים, משאירים ריק</span>
         </label>
-        <label class="field">数据中心
+        <label class="field">מרכז נתונים
           <select id="fDc"></select>
         </label>
-        <button class="btn-primary" id="fTest">连接并查找设备</button>
+        <button class="btn-primary" id="fTest">התחבר וחפש מכשירים</button>
         <div class="devs" id="fDevices"></div>
-        <button class="btn-primary" id="fSave" hidden>保存并开始使用</button>
+        <button class="btn-primary" id="fSave" hidden>שמור והתחל</button>
       </div>
     </div>
   </section>
 </main>
 
 <div class="savebar" id="savebar" hidden>
-  <button class="ghost" id="discard">放弃修改</button>
-  <button class="primary" id="save">保存到喂食器</button>
+  <button class="ghost" id="discard">ביטול השינויים</button>
+  <button class="primary" id="save">שמירה למאכיל</button>
 </div>
 
 <nav class="tabs">
@@ -408,6 +433,7 @@
   <button id="nav-hist" data-tab="hist"></button>
 </nav>
 
+<script src="plan.js"></script>
 <script>
 "use strict";
 // ---------- native bridge ----------
@@ -428,8 +454,12 @@ const DID = Native.deviceId();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
-const WEEK = ["日", "一", "二", "三", "四", "五", "六"];
-const DAY = ["一", "二", "三", "四", "五", "六", "日"];   // plan index: 0 = 周一
+const WEEK = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+const MON = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
+const DAYL = ["ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳", "א׳"], DAYORD = [6, 0, 1, 2, 3, 4, 5];   // plan index 0 = Monday; shown from Sunday
+const P = n => n === 1 ? "מנה אחת" : `${n} מנות`;
+const F = n => n === 1 ? "האכלה אחת" : `${n} האכלות`;
+const why = r => /[א-ת]/.test(r.msg || "") ? r.msg : `שגיאה ${r.code || ""}`;
 
 // ---------- icons (inline stroke SVG) ----------
 const PAW = (s, fill) => `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="${fill || "currentColor"}" aria-hidden="true"><ellipse cx="24" cy="31" rx="10" ry="8"/><ellipse cx="13" cy="21" rx="3.6" ry="4.6"/><ellipse cx="35" cy="21" rx="3.6" ry="4.6"/><ellipse cx="19" cy="12.5" rx="3.6" ry="4.8"/><ellipse cx="29" cy="12.5" rx="3.6" ry="4.8"/></svg>`;
@@ -450,48 +480,33 @@ const I = {
   moon: s => SV(s, '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
 };
 function mealKind(h) {
-  if (h < 10) return { name: "早餐", icon: I.sunrise };
-  if (h < 14) return { name: "午餐", icon: I.sun };
-  if (h < 18) return { name: "下午", icon: I.sunset };
-  return { name: "晚餐", icon: I.moon };
+  if (h < 10) return { name: "בוקר", icon: I.sunrise };
+  if (h < 14) return { name: "צהריים", icon: I.sun };
+  if (h < 18) return { name: "אחר הצהריים", icon: I.sunset };
+  return { name: "ערב", icon: I.moon };
 }
 
-// ---------- meal_plan codec (verified against the Smart Life app) ----------
-// 5 bytes per meal: weekday mask, hour, minute, portions, enabled. Day d (0 = 周一) is bit (6 - d).
-const bit = d => 1 << (6 - d);
-function decodePlan(b64) {
-  const s = atob(b64 || "");
-  if (s.length % 5) throw new Error("计划数据格式未知");
-  const out = [];
-  for (let i = 0; i < s.length; i += 5) {
-    const b = [...s.slice(i, i + 5)].map(c => c.charCodeAt(0));
-    out.push({ days: [0, 1, 2, 3, 4, 5, 6].filter(d => b[0] & bit(d)), hour: b[1], minute: b[2], portions: b[3], enabled: !!b[4] });
-  }
-  return out;
-}
-function encodePlan(list) {
-  let s = "";
-  for (const m of list) {
-    const mask = [...new Set(m.days)].reduce((a, d) => a | bit(d), 0);
-    if (!mask || m.hour < 0 || m.hour > 23 || m.minute < 0 || m.minute > 59 || m.portions < 1 || m.portions > 12)
-      throw new Error("有无效的餐次");
-    s += String.fromCharCode(mask, m.hour, m.minute, m.portions, m.enabled ? 1 : 0);
-  }
-  return btoa(s);
-}
+// ---------- plan helpers (the codec is in plan.js) ----------
 function daysText(days) {
   const k = [...days].sort().join("");
-  if (k === "0123456") return "每天";
-  if (k === "01234") return "工作日";
-  if (k === "56") return "周末";
-  return "周" + [...days].sort().map(d => DAY[d]).join("、");
+  if (k === "0123456") return "כל יום";
+  if (k === "01236") return "ראשון עד חמישי";
+  if (k === "45") return "שישי ושבת";
+  return "ימים " + DAYORD.filter(d => days.includes(d)).map(d => DAYL[d]).join(" ");
 }
+const newMeal = (hour, minute, portions) => ({ days: [0, 1, 2, 3, 4, 5, 6], hour, minute, portions, enabled: true, rest: REST });
+const copyMeal = m => ({ ...m, days: [...m.days], hour: (m.hour + 1) % 24 });
+const clampP = p => Math.min(MAX_PORTIONS, Math.max(1, p));
+const dayBtns = has => DAYORD.map(j => `<button class="day ${has(j) ? "on" : ""}" data-j="${j}" aria-pressed="${has(j)}">${DAYL[j]}</button>`).join("");
+// the same meals in any order: the feeder may sort them
+const sig = l => { try { return l.map(m => encodePlan([m])).sort().join(""); } catch (e) { return "?" + JSON.stringify(l); } };
 
 // ---------- state ----------
-let saved = [], meals = [], savedRaw = null, openIdx = -1, busy = false;
-let portions = 1, phase = "idle", device = null, feedState = "";
+let saved = [], meals = [], savedRaw = null, openMeal = null, selMode = false, busy = false;
+const sel = new Set();
+let portions = 1, phase = "idle", device = null, status = {};
 let hist = [];
-const dirty = () => JSON.stringify(meals) !== JSON.stringify(saved);
+const dirty = () => sig(meals) !== sig(saved);
 
 function flash(text, err) {
   const m = $("msg");
@@ -521,7 +536,7 @@ function showTab(t) {
   if (t === "hist") renderHistory();
 }
 
-// ---------- 喂食 tab ----------
+// ---------- feed tab ----------
 const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const dayKey = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 function todayRecords() {
@@ -530,12 +545,12 @@ function todayRecords() {
 }
 function renderFeedTab() {
   const now = new Date();
-  $("dateLine").textContent = `${now.getMonth() + 1}月${now.getDate()}日 · 周${WEEK[now.getDay()]}`;
+  $("dateLine").textContent = `יום ${WEEK[now.getDay()]} · ${now.getDate()}.${now.getMonth() + 1}`;
   const recs = todayRecords(), p = recs.reduce((a, r) => a + r.n, 0);
   $("todayP").textContent = p;
   const last = recs[recs.length - 1];
-  $("todaySub").textContent = recs.length ? `共 ${recs.length} 次 · 最近 ${pad(new Date(last.t).getHours())}:${pad(new Date(last.t).getMinutes())}` : "今天还没有出粮记录";
-  $("title").textContent = p === 0 ? "橘猫还没开饭" : p >= 3 ? "橘猫今天吃得不错" : "橘猫今天吃了一点";
+  $("todaySub").textContent = recs.length ? `${F(recs.length)} · אחרונה ב־${pad(new Date(last.t).getHours())}:${pad(new Date(last.t).getMinutes())}` : "עוד אין האכלות היום";
+  $("title").textContent = p === 0 ? "עוד לא אכלו היום" : p >= 3 ? "אכלו יפה היום" : "אכלו קצת היום";
 
   // today's meals: ✓ eaten (a feed within -5…+20 min), clock = later, dash = switched off, ! = no record
   const wd = (now.getDay() + 6) % 7;
@@ -548,7 +563,7 @@ function renderFeedTab() {
     else if (recs.some(r => r.t >= at - 300000 && r.t <= at + 1200000)) { icon = `<span style="color:var(--primary);display:flex">${I.check(16)}</span>`; }
     else { cls = "todo"; icon = I.bang(16); }
     return `<div class="tick ${cls}">${icon}<span class="num">${pad(m.hour)}:${pad(m.minute)}</span></div>`;
-  }).join("") : '<div class="empty" style="grid-column:1/-1">今天没有定时餐次</div>';
+  }).join("") : '<div class="empty" style="grid-column:1/-1">אין ארוחות מתוזמנות היום</div>';
 
   // next scheduled meal
   let next = null;
@@ -560,12 +575,12 @@ function renderFeedTab() {
     if (cands.length) next = { ...cands[0], off };
   }
   if (next) {
-    const when = next.off === 0 ? "今天" : next.off === 1 ? "明天" : `周${WEEK[next.at.getDay()]}`;
+    const when = next.off === 0 ? "היום" : next.off === 1 ? "מחר" : `יום ${WEEK[next.at.getDay()]}`;
     $("nextMeal").innerHTML = `${when} <span class="num">${pad(next.m.hour)}:${pad(next.m.minute)}</span>`;
     const offLater = todays.find(m => !m.enabled && new Date(now.getFullYear(), now.getMonth(), now.getDate(), m.hour, m.minute) > now);
-    $("nextSub").textContent = `${next.m.portions} 份` + (offLater ? ` · ${pad(offLater.hour)}:${pad(offLater.minute)} 已关闭` : "");
+    $("nextSub").textContent = P(next.m.portions) + (offLater ? ` · ${pad(offLater.hour)}:${pad(offLater.minute)} כבויה` : "");
   } else {
-    $("nextMeal").textContent = saved.length ? "没有开启的餐次" : "–";
+    $("nextMeal").textContent = saved.length ? "אין ארוחות פעילות" : "–";
     $("nextSub").textContent = " ";
   }
   renderFeedButton();
@@ -575,95 +590,147 @@ function renderFeedButton() {
   const b = $("feedBtn");
   b.className = "feedbtn " + (phase === "idle" ? "" : phase);
   const icon = phase === "done" ? I.check(48) : phase === "fail" ? I.bang(48) : PAW(48, "#fff");
-  const label = phase === "sending" ? "出粮中…" : phase === "done" ? "已出粮" : phase === "fail" ? "没喂上" : `喂 ${portions} 份`;
+  const label = phase === "sending" ? "שולח…" : phase === "done" ? "נשלח" : phase === "fail" ? "נכשל" : P(portions);
   b.innerHTML = `${icon}<span class="lbl">${label}</span>`;
   $("chips").innerHTML = [1, 2, 3, 4].map(n =>
-    `<button class="chip ${n === portions ? "on" : ""}" data-n="${n}" aria-pressed="${n === portions}">${n} 份</button>`).join("");
+    `<button class="chip ${n === portions ? "on" : ""}" data-n="${n}" aria-pressed="${n === portions}" aria-label="${P(n)}">${n}</button>`).join("");
   $("chips").querySelectorAll(".chip").forEach(c => c.onclick = () => { portions = Number(c.dataset.n); renderFeedButton(); });
 }
 function renderState() {
   const el = $("state");
   if (!device) return;
-  const fs = { standby: "待机中", feeding: "出粮中", done: "刚出完粮" }[feedState] || "";
-  el.className = "status" + (device.online ? "" : " bad");
-  el.innerHTML = `<span class="dot"></span><span>喂食器${device.online ? "在线" : "离线"}${fs ? " · " + fs : ""}</span>`;
+  const food = { full: "המיכל מלא", less: "האוכל במיכל מתמעט", lack: "המיכל ריק" }[status.food_storage_status] || "";
+  const stuck = status.feed_block_status || status.feed_stuck_status;
+  el.className = "status" + (device.online && !stuck && status.food_storage_status !== "lack" ? "" : " bad");
+  el.innerHTML = `<span class="dot"></span><span>המאכיל ${device.online ? "מחובר" : "מנותק"}${stuck ? " · האוכל תקוע" : food ? " · " + food : ""}</span>`;
 }
 async function feed() {
   if (phase !== "idle") return;
   phase = "sending"; renderFeedButton();
   const n = portions;
-  const r = await api("POST", `/v1.0/iot-03/devices/${DID}/commands`, null, { commands: [{ code: "manual_feed", value: n }] });
+  const r = await sendProp("feed_publish", n);
   phase = r.success ? "done" : "fail";
   renderFeedButton();
-  if (!r.success) flash(`喂食失败：${r.code || ""} ${r.msg || ""}`, true);
+  if (!r.success) flash(`ההאכלה נכשלה: ${why(r)}`, true);
   setTimeout(() => { phase = "idle"; renderFeedButton(); }, 3000);
   if (r.success) setTimeout(refresh, 6000);
 }
 
 function renderOverlay() {
   const on = Native.overlayRunning();
-  $("floatLabel").textContent = on ? "已开启" : "已关闭";
+  $("floatLabel").textContent = on ? "פועל" : "כבוי";
   $("floatSwitch").classList.toggle("on", on);
   $("floatSwitch").setAttribute("aria-pressed", String(on));
 }
 
-// ---------- 计划 tab ----------
+// ---------- plan tab ----------
+// Everything here edits `meals` on the phone only; "שמירה למאכיל" sends the whole plan once.
 function renderMeals() {
-  const box = $("meals");
-  const on = saved.filter(m => m.enabled);
-  const allDaily = on.every(m => m.days.length === 7);
-  $("planSub").textContent = on.length
-    ? `${on.length} 餐开启 · ` + (allDaily ? `每天 ${on.reduce((a, m) => a + m.portions, 0)} 份`
-                                          : `每周 ${on.reduce((a, m) => a + m.portions * m.days.length, 0)} 份`)
-    : "没有开启的餐次";
-  box.innerHTML = "";
-  if (!meals.length) box.innerHTML = '<div class="empty">还没有定时计划，点右上角添加</div>';
-  meals.forEach((m, i) => {
-    const k = mealKind(m.hour), open = openIdx === i;
+  meals.sort(byTime);
+  const box = $("meals"), on = meals.filter(m => m.enabled);
+  $("planSub").textContent = !meals.length ? "אין ארוחות" : `${on.length} פעילות מתוך ${meals.length} · ` +
+    (on.every(m => m.days.length === 7) ? `${on.reduce((a, m) => a + m.portions, 0)} מנות ביום`
+                                         : `${on.reduce((a, m) => a + m.portions * m.days.length, 0)} מנות בשבוע`);
+  box.innerHTML = meals.length ? "" : '<div class="empty">עוד אין ארוחות. הוסף אחת למעלה, או כמה יחד למטה</div>';
+  meals.forEach(m => {
+    const k = mealKind(m.hour), open = openMeal === m && !selMode, t = `${pad(m.hour)}:${pad(m.minute)}`;
     const el = document.createElement("div");
-    el.className = "card meal" + (m.enabled ? "" : " off") + (open ? " open" : "");
+    el.className = "card meal" + (m.enabled ? "" : " off") + (open || sel.has(m) ? " open" : "");
     el.innerHTML = `
       <div class="meal-row">
-        <span class="micon">${k.icon(22)}</span>
-        <button class="mtext" aria-expanded="${open}" aria-label="编辑 ${pad(m.hour)}:${pad(m.minute)} 这一餐">
-          <span class="num mtime">${pad(m.hour)}:${pad(m.minute)}</span>
-          <span class="msub">${k.name} · ${daysText(m.days)} · ${m.portions} 份${m.enabled ? "" : " · 已关闭"}</span>
+        ${selMode ? `<span class="check ${sel.has(m) ? "on" : ""}"></span>` : `<span class="micon">${k.icon(22)}</span>`}
+        <button class="mtext" aria-expanded="${open}" aria-label="${selMode ? "סימון" : "עריכת"} הארוחה של ${t}">
+          <span class="num mtime">${t}</span>
+          <span class="msub">${k.name} · ${daysText(m.days)} · ${P(m.portions)}${m.enabled ? "" : " · כבויה"}</span>
         </button>
-        <button class="switch ${m.enabled ? "on" : ""}" aria-label="${m.enabled ? "关闭" : "开启"}这一餐"><span></span></button>
+        <button class="switch ${m.enabled ? "on" : ""}" aria-label="${m.enabled ? "כיבוי" : "הדלקת"} הארוחה של ${t}"><span></span></button>
       </div>`;
-    el.querySelector(".mtext").onclick = () => { openIdx = open ? -1 : i; renderMeals(); };
+    el.querySelector(".mtext").onclick = () => {
+      if (selMode) { if (!sel.delete(m)) sel.add(m); } else openMeal = open ? null : m;
+      renderMeals();
+    };
     el.querySelector(".switch").onclick = () => { m.enabled = !m.enabled; renderMeals(); };
     if (open) {
       const ed = document.createElement("div");
       ed.style.cssText = "display:flex;flex-direction:column;gap:16px";
       ed.innerHTML = `
-        <div class="erow"><label class="elabel" for="t${i}">时间</label><input id="t${i}" type="time" value="${pad(m.hour)}:${pad(m.minute)}"></div>
-        <div class="erow"><span class="elabel">份数</span>
-          <div class="stepper"><button data-d="-1" aria-label="减少一份">−</button><span><span class="num">${m.portions}</span> 份</span><button data-d="1" aria-label="增加一份">+</button></div></div>
-        <div style="display:flex;flex-direction:column;gap:8px"><span class="elabel">重复</span>
-          <div class="days">${DAY.map((d, j) => `<button class="day ${m.days.includes(j) ? "on" : ""}" data-j="${j}" aria-pressed="${m.days.includes(j)}">${d}</button>`).join("")}</div></div>
-        <div class="erow"><button class="del">删除这一餐</button><span class="elabel" style="font-size:12px">改完点下方保存</span></div>`;
+        <div class="erow"><label class="elabel" for="mt">שעה</label><input id="mt" type="time" value="${t}"></div>
+        <div class="erow"><span class="elabel">כמות</span>
+          <div class="stepper"><button data-d="-1" aria-label="מנה אחת פחות">−</button><span>${P(m.portions)}</span><button data-d="1" aria-label="מנה אחת יותר">+</button></div></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><span class="elabel">ימים</span><div class="days">${dayBtns(j => m.days.includes(j))}</div></div>
+        <div class="erow"><button class="del">מחיקה</button><button class="link dup">שכפול</button></div>`;
       ed.querySelector("input").onchange = e => {
         const [h, mi] = e.target.value.split(":").map(Number);
         if (!isNaN(h)) { m.hour = h; m.minute = mi; renderMeals(); }
       };
-      ed.querySelectorAll(".stepper button").forEach(b => b.onclick = () => {
-        m.portions = Math.min(12, Math.max(1, m.portions + Number(b.dataset.d))); renderMeals();
-      });
-      ed.querySelectorAll(".day").forEach(b => b.onclick = () => {
-        const j = Number(b.dataset.j);
-        if (m.days.includes(j)) { if (m.days.length > 1) m.days = m.days.filter(x => x !== j); }
-        else m.days = [...m.days, j].sort();
-        renderMeals();
-      });
-      ed.querySelector(".del").onclick = () => { meals.splice(i, 1); openIdx = -1; renderMeals(); };
+      ed.querySelectorAll(".stepper button").forEach(b => b.onclick = () => { m.portions = clampP(m.portions + Number(b.dataset.d)); renderMeals(); });
+      ed.querySelectorAll(".day").forEach(b => b.onclick = () => { setDay([m], Number(b.dataset.j), !m.days.includes(Number(b.dataset.j))); renderMeals(); });
+      ed.querySelector(".del").onclick = () => { meals = meals.filter(x => x !== m); openMeal = null; renderMeals(); };
+      ed.querySelector(".dup").disabled = meals.length >= MAX_MEALS;
+      ed.querySelector(".dup").onclick = () => { const c = copyMeal(m); meals.push(c); openMeal = c; renderMeals(); };
       el.appendChild(ed);
     }
     box.appendChild(el);
   });
-  $("add").disabled = meals.length >= 10;
+  renderBulk();
+  $("add").disabled = meals.length >= MAX_MEALS;
   $("undo").hidden = !lastBackup() || dirty();
   renderSavebar();
+}
+// a meal always keeps at least one day
+function setDay(list, j, on) {
+  list.forEach(m => {
+    if (on) { if (!m.days.includes(j)) m.days = [...m.days, j].sort(); }
+    else if (m.days.length > 1) m.days = m.days.filter(x => x !== j);
+  });
+}
+// The bar that changes every marked meal at once.
+function renderBulk() {
+  const bk = $("bulk");
+  bk.hidden = !selMode;
+  $("selMode").textContent = selMode ? "סיום" : "בחירה";
+  if (!selMode) return;
+  const S = meals.filter(m => sel.has(m)), all = f => S.length > 0 && S.every(f);
+  bk.innerHTML = `
+    <div class="erow"><b>${S.length ? `${S.length} מסומנות` : "סמן ארוחות ברשימה"}</b>
+      <span><button class="link" data-a="all">סמן הכול</button><button class="link" data-a="none">נקה</button></span></div>
+    <div class="brow"><button class="btn-soft" data-a="on">הדלק</button><button class="btn-soft" data-a="off">כבה</button><button class="btn-soft" data-a="dup">שכפל</button><button class="btn-soft bad" data-a="del">מחק</button></div>
+    <div class="erow"><span class="elabel">כמות לכל המסומנות</span>
+      <div class="stepper"><button data-a="less" aria-label="מנה אחת פחות">−</button><span>מנות</span><button data-a="more" aria-label="מנה אחת יותר">+</button></div></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><span class="elabel">ימים לכל המסומנות</span><div class="days">${dayBtns(j => all(m => m.days.includes(j)))}</div></div>`;
+  const act = {
+    all: () => meals.forEach(m => sel.add(m)),
+    none: () => sel.clear(),
+    on: () => S.forEach(m => m.enabled = true),
+    off: () => S.forEach(m => m.enabled = false),
+    dup: () => S.slice(0, MAX_MEALS - meals.length).forEach(m => meals.push(copyMeal(m))),
+    del: () => { meals = meals.filter(m => !sel.has(m)); sel.clear(); },
+    less: () => S.forEach(m => m.portions = clampP(m.portions - 1)),
+    more: () => S.forEach(m => m.portions = clampP(m.portions + 1)),
+  };
+  bk.querySelectorAll("[data-a]").forEach(b => {
+    b.disabled = !S.length && b.dataset.a !== "all";
+    b.onclick = () => { act[b.dataset.a](); renderMeals(); };
+  });
+  bk.querySelectorAll(".day").forEach(b => {
+    b.disabled = !S.length;
+    b.onclick = () => { const j = Number(b.dataset.j); setDay(S, j, !all(m => m.days.includes(j))); renderMeals(); };
+  });
+}
+// Named plans kept on the phone; loading one only fills the screen, saving to the feeder is still one tap.
+const presets = () => { try { return JSON.parse(localStorage.getItem("plan_presets") || "{}"); } catch (e) { return {}; } };
+function renderPresets() {
+  const p = presets(), names = Object.keys(p);
+  $("presets").innerHTML = names.length ? names.map((n, i) =>
+    `<div class="kv"><span>${esc(n)}</span><span><button class="link" data-l="${i}">טען</button><button class="del" data-x="${i}">מחק</button></span></div>`).join("")
+    : '<div class="empty">עוד אין לוחות שמורים</div>';
+  $("presets").querySelectorAll("[data-l]").forEach(b => b.onclick = () => {
+    try { meals = decodePlan(p[names[b.dataset.l]]); } catch (e) { flash(e.message, true); return; }
+    openMeal = null; sel.clear(); renderMeals(); flash("הלוח נטען. שמור כדי לשלוח אותו למאכיל");
+  });
+  $("presets").querySelectorAll("[data-x]").forEach(b => b.onclick = () => {
+    delete p[names[b.dataset.x]]; localStorage.setItem("plan_presets", JSON.stringify(p)); renderPresets();
+  });
 }
 function renderSavebar() { $("savebar").hidden = !(tab === "plan" && dirty()); }
 
@@ -672,25 +739,27 @@ function lastBackup() { const b = backups(); return b[b.length - 1]; }
 function pushBackup(raw) {
   try { const b = backups(); b.push({ raw, at: Date.now() }); localStorage.setItem("plan_backups", JSON.stringify(b.slice(-10))); } catch (e) {}
 }
+// The feeder's own property codes have no standard instruction, so everything goes through v2.0 properties.
+const sendProp = (code, value) => api("POST", `/v2.0/cloud/thing/${DID}/shadow/properties/issue`, null, { properties: JSON.stringify({ [code]: value }) });
 async function readStatus() {
-  const r = await api("GET", `/v1.0/iot-03/devices/${DID}/status`);
-  if (!r.success) throw new Error(`读取状态失败：${r.code || ""} ${r.msg || ""}`);
-  return Object.fromEntries(r.result.map(s => [s.code, s.value]));
+  const r = await api("GET", `/v2.0/cloud/thing/${DID}/shadow/properties`);
+  if (!r.success) throw new Error(`קריאת המצב נכשלה: ${why(r)}`);
+  return Object.fromEntries(r.result.properties.map(s => [s.code, s.value]));
 }
 async function writePlan(raw, label) {
   setBusy(true);
   try {
-    const r = await api("POST", `/v1.0/iot-03/devices/${DID}/commands`, null, { commands: [{ code: "meal_plan", value: raw }] });
-    if (!r.success) throw new Error(`保存失败：${r.code || ""} ${r.msg || ""}`);
+    const r = await sendProp("schedule", raw);
+    if (!r.success) throw new Error(`השמירה נכשלה: ${why(r)}`);
     for (let i = 0; i < 5; i++) {
       await sleep(1500);
       const st = await readStatus();
-      if (st.meal_plan === raw) {
-        savedRaw = raw; saved = decodePlan(raw); meals = JSON.parse(JSON.stringify(saved));
-        openIdx = -1; renderMeals(); renderFeedTab(); flash(label); return true;
+      if (typeof st.schedule === "string" && sig(decodePlan(st.schedule)) === sig(decodePlan(raw))) {
+        savedRaw = st.schedule; saved = decodePlan(savedRaw); meals = JSON.parse(JSON.stringify(saved));
+        openMeal = null; sel.clear(); renderMeals(); renderFeedTab(); flash(label); return true;
       }
     }
-    throw new Error("写入后读回的值不一致，请刷新确认");
+    throw new Error("המאכיל לא אישר את הלוח החדש. רענן ובדוק");
   } catch (e) {
     flash(e.message, true); return false;
   } finally {
@@ -699,27 +768,27 @@ async function writePlan(raw, label) {
 }
 async function save() {
   let raw;
-  try { raw = encodePlan(meals); } catch (e) { flash(e.message, true); return; }
+  try { raw = encodePlan([...meals].sort(byTime)); } catch (e) { flash(e.message, true); return; }
   const before = savedRaw;
-  if (await writePlan(raw, "定时计划已保存") && before !== null) pushBackup(before);
+  if (await writePlan(raw, "הלוח נשמר במאכיל") && before !== null) pushBackup(before);
 }
 async function undo() {
   const b = backups(), last = b.pop();
   if (!last) return;
-  if (await writePlan(last.raw, "已恢复到上次保存前的计划")) {
+  if (await writePlan(last.raw, "הלוח הקודם שוחזר")) {
     try { localStorage.setItem("plan_backups", JSON.stringify(b)); } catch (e) {}
     renderMeals();
   }
 }
 
-// ---------- 记录 tab (local archive; the cloud keeps only ~7 days) ----------
+// ---------- history tab (local archive; the cloud keeps only ~7 days) ----------
 let hDim = "day", hStyle = "bar", hSel = -1;
 const monthStart = d => new Date(d.getFullYear(), d.getMonth(), 1);
 let hMonth = monthStart(new Date()), hSelDay = dayStart(new Date()), histSyncedAt = 0;
 
 async function loadHistory(sync) {
   const r = await histCall(sync);
-  if (r.error) { if (sync) flash("同步记录失败：" + r.error, true); return; }
+  if (r.error) { if (sync) flash("סנכרון היומן נכשל: " + r.error, true); return; }
   hist = (r.records || []).map(x => ({ t: x.t, n: x.n, manual: x.src === "manual" })).sort((a, b) => a.t - b.t);
   histSyncedAt = r.synced_at || 0;
   renderFeedTab();
@@ -744,38 +813,38 @@ function monthSeries(S) {
   }
   return out;
 }
-const tile = (k, v, s) => `<div class="card tile"><span class="k">${k}</span><span class="v"><span class="num">${v}</span> 份</span><span class="s">${s}</span></div>`;
+const tile = (k, v, s) => `<div class="card tile"><span class="k">${k}</span><span class="v"><span class="num">${v}</span> מנות</span><span class="s">${s}</span></div>`;
 
 function renderHistory() {
   const S = hStats(), t = S.day(S.today), cur = monthStart(new Date());
   const ds = daysIn(hMonth).filter(S.covered).map(S.day), total = ds.reduce((a, x) => a + x.p, 0);
-  $("hMonthLabel").textContent = `${hMonth.getFullYear()} 年 ${hMonth.getMonth() + 1} 月`;
+  $("hMonthLabel").textContent = `${MON[hMonth.getMonth()]} ${hMonth.getFullYear()}`;
   $("hNext").disabled = hMonth >= cur;
   $("hNow").hidden = hMonth.getTime() === cur.getTime();
   $("hSync").hidden = !$("hNow").hidden;
   const sy = histSyncedAt ? new Date(histSyncedAt) : null;
-  $("hSync").textContent = sy ? `同步于 ${pad(sy.getHours())}:${pad(sy.getMinutes())}` : "";
-  $("hTiles").innerHTML = tile(hMonth.getTime() === cur.getTime() ? "本月合计" : `${hMonth.getMonth() + 1} 月合计`, total, `${ds.reduce((a, x) => a + x.f, 0)} 次`)
-    + tile("日均", ds.length ? (total / ds.length).toFixed(1) : "–", ds.length ? `记录 ${ds.length} 天` : "暂无记录")
-    + tile("今天", t.p, `${t.f} 次`);
+  $("hSync").textContent = sy ? `סונכרן ב־${pad(sy.getHours())}:${pad(sy.getMinutes())}` : "";
+  $("hTiles").innerHTML = tile(hMonth.getTime() === cur.getTime() ? "סך החודש" : `סך ${MON[hMonth.getMonth()]}`, total, `${F(ds.reduce((a, x) => a + x.f, 0))}`)
+    + tile("ממוצע יומי", ds.length ? (total / ds.length).toFixed(1) : "–", ds.length ? (ds.length === 1 ? "יום אחד ביומן" : `${ds.length} ימים ביומן`) : "אין נתונים")
+    + tile("היום", t.p, `${F(t.f)}`);
   renderCalendar(S);
   renderDay(S);
   renderChart(S);
-  $("hCov").textContent = S.start ? `${S.start.getMonth() + 1} 月 ${S.start.getDate()} 日起开始记录` : "";
+  $("hCov").textContent = S.start ? `היומן מתחיל ב־${S.start.getDate()}.${S.start.getMonth() + 1}` : "";
   $("hNote").textContent = S.start
-    ? `云端只保留最近 7 天的记录，本机从 ${S.start.getMonth() + 1} 月 ${S.start.getDate()} 日起积累；更早的日子空着，不算作 0。`
-    : "还没有记录。";
+    ? `טויה שומרת רק את שבעת הימים האחרונים. הטלפון צובר את היומן מאז ${S.start.getDate()}.${S.start.getMonth() + 1}. ימים מוקדמים יותר נשארים ריקים, ולא נספרים כאפס.`
+    : "עוד אין יומן.";
 }
 function renderCalendar(S) {
-  const days = daysIn(hMonth), lead = (hMonth.getDay() + 6) % 7;
+  const days = daysIn(hMonth), lead = hMonth.getDay();   // the week starts on Sunday
   const maxP = Math.max(1, ...days.map(d => S.day(d).p));
-  let html = DAY.map(w => `<span class="wd">${w}</span>`).join("") + "<span></span>".repeat(lead);
+  let html = DAYORD.map(d => DAYL[d]).map(w => `<span class="wd">${w}</span>`).join("") + "<span></span>".repeat(lead);
   for (const d of days) {
     const c = S.covered(d), st = S.day(d), r = st.p / maxP;
     const lvl = !st.p ? "" : r <= 0.6 ? " l1" : r <= 0.85 ? " l2" : " l3";
     const sel = d.getTime() === hSelDay.getTime() ? " sel" : "";
-    const label = `${d.getMonth() + 1}月${d.getDate()}日 ` + (c ? `${st.p} 份` : "无记录");
-    html += `<button class="c${c ? " cov" : ""}${lvl}${sel}" data-k="${d.getTime()}" aria-label="${label}"><span class="num">${d.getDate()}</span><small>${c ? st.p + " 份" : ""}</small></button>`;
+    const label = `${d.getDate()}.${d.getMonth() + 1} ` + (c ? P(st.p) : "אין נתונים");
+    html += `<button class="c${c ? " cov" : ""}${lvl}${sel}" data-k="${d.getTime()}" aria-label="${label}"><span class="num">${d.getDate()}</span><small>${c ? st.p : ""}</small></button>`;
   }
   $("hCal").innerHTML = html;
   $("hCal").querySelectorAll(".c").forEach(b => b.onclick = () => {
@@ -785,11 +854,11 @@ function renderCalendar(S) {
 }
 function renderDay(S) {
   const d = hSelDay, st = S.day(d);
-  let html = `<div class="dayhead"><h2>${d.getMonth() + 1}月${d.getDate()}日 周${WEEK[d.getDay()]}</h2><span style="font-size:14px;font-weight:700">${st.p} 份 · ${st.f} 次</span></div>`;
-  if (!st.rs.length) html += `<div class="empty">${S.covered(d) ? "这天没有出粮记录" : "这天还没开始记录"}</div>`;
+  let html = `<div class="dayhead"><h2>יום ${WEEK[d.getDay()]}, ${d.getDate()}.${d.getMonth() + 1}</h2><span style="font-size:14px;font-weight:700">${P(st.p)} · ${F(st.f)}</span></div>`;
+  if (!st.rs.length) html += `<div class="empty">${S.covered(d) ? "אין האכלות ביום הזה" : "היומן עוד לא התחיל ביום הזה"}</div>`;
   for (const r of st.rs) {
     const t = new Date(r.t);
-    html += `<div class="frow"><span class="fdot${r.manual ? " man" : ""}"></span><span class="num">${pad(t.getHours())}:${pad(t.getMinutes())}</span><span style="flex:1">${r.n} 份</span>${r.manual ? '<span class="tag">手动</span>' : ""}</div>`;
+    html += `<div class="frow"><span class="fdot${r.manual ? " man" : ""}"></span><span class="num">${pad(t.getHours())}:${pad(t.getMinutes())}</span><span style="flex:1">${P(r.n)}</span>${r.manual ? '<span class="tag">ידנית</span>' : ""}</div>`;
   }
   $("hDay").innerHTML = html;
 }
@@ -799,12 +868,12 @@ function renderChart(S) {
   const slots = hDim === "day"
     ? daysIn(hMonth).map(d => {
         const st = S.day(d);
-        return { lab: d.getDate(), v: S.covered(d) ? st.p : null, tip: `${d.getMonth() + 1}月${d.getDate()}日 周${WEEK[d.getDay()]}`, sub: `${st.p} 份 · ${st.f} 次` };
+        return { lab: d.getDate(), v: S.covered(d) ? st.p : null, tip: `יום ${WEEK[d.getDay()]}, ${d.getDate()}.${d.getMonth() + 1}`, sub: `${P(st.p)} · ${F(st.f)}` };
       })
-    : monthSeries(S).map(x => ({ lab: x.m.getMonth() + 1, v: x.v, tip: `${x.m.getFullYear()}年${x.m.getMonth() + 1}月`,
-        sub: `${x.v || 0} 份 · ${x.f} 次`, extra: x.days ? `日均 ${(x.v / x.days).toFixed(1)} 份（${x.days} 天）` : "" }));
+    : monthSeries(S).map(x => ({ lab: x.m.getMonth() + 1, v: x.v, tip: `${MON[x.m.getMonth()]} ${x.m.getFullYear()}`,
+        sub: `${x.v || 0} מנות · ${F(x.f)}`, extra: x.days ? `ממוצע יומי ${(x.v / x.days).toFixed(1)}, לפי ${x.days} ימים` : "" }));
   const vals = slots.map(s => s.v).filter(v => v !== null);
-  if (!vals.length) { box.innerHTML = '<div class="empty" style="padding:40px 0;text-align:center">这段时间还没有记录</div>'; return; }
+  if (!vals.length) { box.innerHTML = '<div class="empty" style="padding:40px 0;text-align:center">אין נתונים לתקופה הזאת</div>'; return; }
   const W = Math.max(260, box.clientWidth || 300), H = 210, L = 22, R = 4, T = 48, B = 22;
   const max = Math.max(1, ...vals), step = niceStep(max), ymax = Math.ceil(max / step) * step;
   const ph = H - T - B, band = (W - L - R) / slots.length, y = v => H - B - v / ymax * ph, cx = i => L + i * band + band / 2;
@@ -813,7 +882,7 @@ function renderChart(S) {
     g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
   slots.forEach((s, i) => {
     const show = hDim === "day" ? [1, 5, 10, 15, 20, 25, 30].includes(s.lab) : (band >= 22 || i % 2 === 0);
-    if (show) g += `<text x="${cx(i)}" y="${H - 6}" text-anchor="middle">${hDim === "day" ? s.lab : s.lab + "月"}</text>`;
+    if (show) g += `<text x="${cx(i)}" y="${H - 6}" text-anchor="middle">${s.lab}</text>`;
   });
   const selOk = hSel >= 0 && slots[hSel] && slots[hSel].v !== null;
   if (selOk) g += `<line x1="${cx(hSel)}" x2="${cx(hSel)}" y1="${T - 8}" y2="${H - B}" stroke="var(--muted)" stroke-opacity=".35"/>`;
@@ -836,7 +905,7 @@ function renderChart(S) {
     const s = slots[hSel], left = Math.min(W - 70, Math.max(70, cx(hSel)));
     tip = `<div class="tip" style="left:${left}px">${s.tip}<b>${s.sub}</b>${s.extra || ""}</div>`;
   }
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="投喂份数趋势图">${g}</svg>${tip}`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="תרשים מגמת האכלות">${g}</svg>${tip}`;
   box.querySelectorAll(".hit").forEach(r => r.addEventListener("click", () => {
     const i = Number(r.dataset.i); hSel = hSel === i ? -1 : i; renderChart(hStats());
   }));
@@ -848,14 +917,15 @@ function bindSeg(id, set) {
   });
 }
 
-// ---------- 设置 / 首次连接 ----------
+// ---------- setup ----------
 const DCS = [
-  ["中国", "https://openapi.tuyacn.com"], ["美国西部", "https://openapi.tuyaus.com"],
-  ["美国东部", "https://openapi-ueaz.tuyaus.com"], ["欧洲中部", "https://openapi.tuyaeu.com"],
-  ["欧洲西部", "https://openapi-weaz.tuyaeu.com"], ["印度", "https://openapi.tuyain.com"],
-  ["新加坡", "https://openapi-sg.iotbing.com"],
+  ["סין", "https://openapi.tuyacn.com"], ["מערב ארצות הברית", "https://openapi.tuyaus.com"],
+  ["מזרח ארצות הברית", "https://openapi-ueaz.tuyaus.com"], ["מרכז אירופה", "https://openapi.tuyaeu.com"],
+  ["מערב אירופה", "https://openapi-weaz.tuyaeu.com"], ["הודו", "https://openapi.tuyain.com"],
+  ["סינגפור", "https://openapi-sg.iotbing.com"],
 ];
 let setupDevs = [], setupPick = null, setupSummary = null;
+const FEEDERS = ["cwwsq", "sp"];   // plain feeders, and feeders with a camera
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function setupCall(accessId, secret, endpoint) {
   return new Promise(resolve => { const id = "s" + (++seq); pending[id] = resolve; Native.testCredentials(id, accessId, secret, endpoint); });
@@ -870,8 +940,8 @@ function openSetup(editing) {
   tab = "setup";
   window.scrollTo(0, 0);
   $("setupClose").hidden = !configured;
-  $("setupTitle").textContent = configured ? "设置" : "连接你的喂食器";
-  $("setupSub").textContent = configured ? "凭据只保存在这台手机上" : "填一次就好，凭据只保存在这台手机上";
+  $("setupTitle").textContent = configured ? "הגדרות" : "חיבור המאכיל";
+  $("setupSub").textContent = configured ? "הפרטים נשמרים מוצפנים רק בטלפון הזה" : "ממלאים פעם אחת. הפרטים נשמרים מוצפנים רק בטלפון הזה";
   const showForm = !configured || editing;
   $("setupCurrent").hidden = !configured || editing;
   $("setupForm").hidden = !showForm;
@@ -885,19 +955,19 @@ function openSetup(editing) {
     $("fId").value = setupSummary.accessId || "";
     $("fSecret").value = "";
     $("fSecretHint").hidden = !setupSummary.hasSecret;
-    $("fSecret").placeholder = setupSummary.hasSecret ? "已保存（不改就留空）" : "32 位字符";
+    $("fSecret").placeholder = setupSummary.hasSecret ? "שמור. אם לא משנים, משאירים ריק" : "32 תווים";
     $("fDc").innerHTML = DCS.map(([n, u]) => `<option value="${u}">${n}</option>`).join("");
-    $("fDc").value = setupSummary.endpoint || DCS[0][1];
+    $("fDc").value = setupSummary.endpoint || "https://openapi.tuyaeu.com";
     setupDevs = []; setupPick = null; renderSetupDevices();
   }
 }
 function renderSetupDevices() {
   const box = $("fDevices");
   if (!setupDevs.length) { box.innerHTML = ""; $("fSave").hidden = true; return; }
-  box.innerHTML = '<div class="hint">选择要控制的喂食器</div>' + setupDevs.map((d, i) => `
+  box.innerHTML = '<div class="hint">בחר את המאכיל</div>' + setupDevs.map((d, i) => `
     <button class="dev ${setupPick === i ? "on" : ""}" data-i="${i}">
       <span class="radio"></span>
-      <span class="nm"><b>${esc(d.name || "未命名设备")}</b><span>${d.category === "cwwsq" ? "宠物喂食器" : esc(d.category || "其他设备")} · ${d.online ? "在线" : "离线"}</span></span>
+      <span class="nm"><b>${esc(d.name || "מכשיר בלי שם")}</b><span>${FEEDERS.includes(d.category) ? "מאכיל" : "מכשיר אחר"} · ${d.online ? "מחובר" : "מנותק"}</span></span>
     </button>`).join("");
   box.querySelectorAll(".dev").forEach(b => b.onclick = () => { setupPick = Number(b.dataset.i); renderSetupDevices(); });
   $("fSave").hidden = false;
@@ -905,14 +975,14 @@ function renderSetupDevices() {
 }
 async function testSetup() {
   const btn = $("fTest");
-  btn.disabled = true; btn.textContent = "连接中…";
+  btn.disabled = true; btn.textContent = "מתחבר…";
   const r = await setupCall($("fId").value, $("fSecret").value, $("fDc").value);
-  btn.disabled = false; btn.textContent = "重新查找设备";
+  btn.disabled = false; btn.textContent = "חפש שוב";
   if (r.error) { setupDevs = []; renderSetupDevices(); flash(r.error, true); return; }
   setupDevs = r.devices || [];
-  if (!setupDevs.length) { renderSetupDevices(); flash("连接成功，但项目里没有设备：请先在涂鸦平台用智能生活 App 扫码关联账号", true); return; }
+  if (!setupDevs.length) { renderSetupDevices(); flash("ההתחברות הצליחה, אבל אין מכשירים בפרויקט. קשר קודם את חשבון האפליקציה באתר של טויה", true); return; }
   const cur = setupSummary && setupSummary.deviceId;
-  const feeders = setupDevs.map((d, i) => d.category === "cwwsq" ? i : -1).filter(i => i >= 0);
+  const feeders = setupDevs.map((d, i) => FEEDERS.includes(d.category) ? i : -1).filter(i => i >= 0);
   setupPick = setupDevs.findIndex(d => d.id === cur);
   if (setupPick < 0) setupPick = feeders.length === 1 ? feeders[0] : (setupDevs.length === 1 ? 0 : null);
   renderSetupDevices();
@@ -933,11 +1003,12 @@ async function refresh() {
   if (busy) return;
   setBusy(true);
   try {
-    const [info, st] = await Promise.all([api("GET", `/v1.0/iot-03/devices/${DID}`), readStatus()]);
-    if (info.success) device = { online: !!info.result.online, name: info.result.name };
-    feedState = st.feed_state || "";
+    const [info, st] = await Promise.all([api("GET", `/v2.0/cloud/thing/${DID}`), readStatus()]);
+    if (info.success) device = { online: !!(info.result.is_online ?? info.result.online), name: info.result.name };
+    status = st;
     renderState();
-    savedRaw = st.meal_plan || "";
+    if (typeof st.schedule !== "string") throw new Error("המאכיל לא החזיר לוח ארוחות");   // a missing plan is never an empty one
+    savedRaw = st.schedule;
     const parsed = decodePlan(savedRaw);
     if (!dirty()) meals = JSON.parse(JSON.stringify(parsed));
     saved = parsed;
@@ -946,7 +1017,7 @@ async function refresh() {
   } catch (e) {
     flash(e.message, true);
     $("state").className = "status bad";
-    $("state").innerHTML = '<span class="dot"></span><span>读取失败，点右上角重试</span>';
+    $("state").innerHTML = '<span class="dot"></span><span>הקריאה נכשלה. נסה לרענן</span>';
   } finally {
     setBusy(false);
   }
@@ -960,8 +1031,13 @@ $("setupClose").innerHTML = SV(20, '<path d="M6 6l12 12M18 6L6 18"/>', 2.4);
 $("openSettings").onclick = () => openSetup(false);
 $("setupClose").onclick = () => { document.querySelector("nav.tabs").hidden = false; showTab("feed"); };
 $("changeCfg").onclick = () => openSetup(true);
-$("clearCfg").onclick = () => {
-  if (!confirm("清除后，这台手机上的 Access ID、Secret、设备和本地记录都会删除，需要重新填写。确定吗？")) return;
+$("clearCfg").onclick = e => {   // two taps instead of a system dialog, which would be in English
+  const b = e.currentTarget;
+  if (!b.dataset.sure) {
+    b.dataset.sure = 1; b.textContent = "בטוח? נגיעה נוספת מוחקת מהטלפון את החיבור, המכשיר והיומן";
+    setTimeout(() => { delete b.dataset.sure; b.textContent = "מחיקת ההגדרות מהטלפון הזה"; }, 5000);
+    return;
+  }
   Native.clearConfig();
   location.reload();
 };
@@ -969,26 +1045,43 @@ $("openTuya").onclick = () => Native.openTuyaSite();
 $("fShow").onclick = () => {
   const p = $("fSecret").type === "password";
   $("fSecret").type = p ? "text" : "password";
-  $("fShow").textContent = p ? "隐藏" : "显示";
+  $("fShow").textContent = p ? "הסתר" : "הצג";
 };
 $("fTest").onclick = testSetup;
 $("fSave").onclick = saveSetup;
 $("icClock").innerHTML = I.clock(15);
-$("add").innerHTML = I.plus(16) + "<span>添加</span>";
-$("hPrev").innerHTML = I.left(18);
-$("hNext").innerHTML = I.right(18);
-$("nav-feed").innerHTML = PAW(24) + "<span>喂食</span>";
-$("nav-plan").innerHTML = I.clock(24) + "<span>计划</span>";
-$("nav-hist").innerHTML = I.cal(24) + "<span>记录</span>";
+$("add").innerHTML = I.plus(16) + "<span>הוסף</span>";
+$("hPrev").innerHTML = I.right(18);
+$("hNext").innerHTML = I.left(18);
+$("nav-feed").innerHTML = PAW(24) + "<span>האכלה</span>";
+$("nav-plan").innerHTML = I.clock(24) + "<span>לוח</span>";
+$("nav-hist").innerHTML = I.cal(24) + "<span>יומן</span>";
 document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 $("feedBtn").onclick = feed;
 $("refresh").onclick = refresh;
 $("floatSwitch").onclick = () => Native.toggleOverlay();
 $("add").onclick = () => {
-  meals.push({ days: [0, 1, 2, 3, 4, 5, 6], hour: 12, minute: 0, portions: 1, enabled: true });
-  openIdx = meals.length - 1; renderMeals();
+  if (meals.length >= MAX_MEALS) return;
+  const m = newMeal(12, 0, 1);
+  meals.push(m); openMeal = m; selMode = false; sel.clear(); renderMeals();
 };
-$("discard").onclick = () => { meals = JSON.parse(JSON.stringify(saved)); openIdx = -1; renderMeals(); };
+$("selMode").onclick = () => { selMode = !selMode; sel.clear(); openMeal = null; renderMeals(); };
+$("qAdd").onclick = () => {
+  const ts = parseTimes($("qTimes").value).slice(0, MAX_MEALS - meals.length);
+  if (!ts.length) { flash("כתוב שעות, למשל 07:00, 12:30", true); return; }
+  ts.forEach(t => meals.push(newMeal(t.hour, t.minute, 1)));
+  $("qTimes").value = ""; renderMeals();
+};
+$("pSave").onclick = () => {
+  const name = $("pName").value.trim();
+  if (!name) { flash("תן שם ללוח", true); return; }
+  try {
+    const p = presets(); p[name] = encodePlan([...meals].sort(byTime));
+    localStorage.setItem("plan_presets", JSON.stringify(p));
+  } catch (e) { flash(e.message, true); return; }
+  $("pName").value = ""; renderPresets(); flash("הלוח נשמר בטלפון");
+};
+$("discard").onclick = () => { meals = JSON.parse(JSON.stringify(saved)); openMeal = null; sel.clear(); renderMeals(); };
 $("save").onclick = save;
 $("undo").onclick = undo;
 $("hPrev").onclick = () => { hMonth = new Date(hMonth.getFullYear(), hMonth.getMonth() - 1, 1); hSel = -1; renderHistory(); };
@@ -1006,6 +1099,7 @@ if (Native.configError()) {
   openSetup(false);
 } else {
   renderFeedTab();
+  renderPresets();
   loadHistory(false);
   refresh();
 }

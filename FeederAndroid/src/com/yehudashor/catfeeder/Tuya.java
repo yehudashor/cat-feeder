@@ -1,4 +1,4 @@
-package local.feeder;
+package com.yehudashor.catfeeder;
 
 import android.content.Context;
 
@@ -17,6 +17,12 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
@@ -32,7 +38,7 @@ final class Tuya {
     Tuya(JSONObject conf) {
         cid = conf.optString("access_id");
         secret = conf.optString("access_secret");
-        base = conf.optString("endpoint", "https://openapi.tuyacn.com").replaceAll("/+$", "");
+        base = conf.optString("endpoint", "https://openapi.tuyaeu.com").replaceAll("/+$", "");
         deviceId = conf.optString("device_id");
     }
 
@@ -54,20 +60,43 @@ final class Tuya {
     static JSONObject readConfig(Context ctx) throws Exception {
         File f = configFile(ctx);
         if (!f.exists()) return null;
-        return new JSONObject(new String(readAll(f), StandardCharsets.UTF_8));
+        return new JSONObject(new String(crypt(false, readAll(f)), StandardCharsets.UTF_8));
+    }
+
+    /** The config file is AES-GCM encrypted with a key that never leaves the Android Keystore. */
+    private static byte[] crypt(boolean encrypt, byte[] in) throws Exception {
+        KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
+        ks.load(null);
+        if (!ks.containsAlias("config")) {
+            KeyGenerator g = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            g.init(new KeyGenParameterSpec.Builder("config", KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());
+            g.generateKey();
+        }
+        Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+        if (encrypt) {
+            c.init(Cipher.ENCRYPT_MODE, ks.getKey("config", null));
+            byte[] iv = c.getIV(), ct = c.doFinal(in), out = new byte[12 + ct.length];
+            System.arraycopy(iv, 0, out, 0, 12);
+            System.arraycopy(ct, 0, out, 12, ct.length);
+            return out;
+        }
+        c.init(Cipher.DECRYPT_MODE, ks.getKey("config", null), new GCMParameterSpec(128, in, 0, 12));
+        return c.doFinal(in, 12, in.length - 12);
     }
 
     static void writeConfig(Context ctx, JSONObject conf) throws Exception {
         File tmp = new File(ctx.getFilesDir(), "config.json.tmp");
-        try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(conf.toString().getBytes(StandardCharsets.UTF_8)); }
-        if (!tmp.renameTo(configFile(ctx))) throw new Exception("保存配置失败");
+        try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(crypt(true, conf.toString().getBytes(StandardCharsets.UTF_8))); }
+        if (!tmp.renameTo(configFile(ctx))) throw new Exception("שמירת ההגדרות נכשלה");
     }
 
     static Tuya load(Context ctx) throws Exception {
         JSONObject conf = readConfig(ctx);
-        if (conf == null) throw new Exception("还没有配置");
+        if (conf == null) throw new Exception("עוד לא הוגדר חיבור");
         Tuya t = new Tuya(conf);
-        if (t.cid.isEmpty() || t.secret.isEmpty() || t.deviceId.isEmpty()) throw new Exception("配置不完整");
+        if (t.cid.isEmpty() || t.secret.isEmpty() || t.deviceId.isEmpty()) throw new Exception("ההגדרות חסרות");
         return t;
     }
 
@@ -100,14 +129,13 @@ final class Tuya {
     /** Human hint for the errors people actually hit while setting up. */
     static String describe(JSONObject r) {
         int code = r.optInt("code");
-        String msg = r.optString("msg");
         switch (code) {
-            case 1004: return "签名不对：Access Secret 填错了（" + code + "）";
-            case 1005: case 2017: return "Access ID 不对，或者数据中心选错了（" + code + "）";
-            case 1010: case 1011: return "登录凭证失效，请重试（" + code + "）";
+            case 1004: return "החתימה שגויה: המפתח הסודי לא נכון (" + code + ")";
+            case 1005: case 2017: return "מזהה הגישה לא נכון, או שנבחר מרכז נתונים אחר (" + code + ")";
+            case 1010: case 1011: return "ההתחברות פגה, נסה שוב (" + code + ")";
             case 1106: case 28841101: case 28841002:
-                return "没有权限：确认项目已开通 IoT Core，且数据中心和 App 账号一致（" + code + "）";
-            default: return (msg.isEmpty() ? "请求失败" : msg) + "（" + code + "）";
+                return "אין הרשאה: ודא שהשירות של טויה בפרויקט פעיל ולא פג, ושמרכז הנתונים תואם לחשבון (" + code + ")";
+            default: return "הבקשה נכשלה (" + code + ")";
         }
     }
 
@@ -118,6 +146,13 @@ final class Tuya {
             for (int n; off < b.length && (n = in.read(b, off, b.length - off)) > 0; ) off += n;
             return b;
         }
+    }
+
+    /** Text for the user: our own Hebrew messages pass, anything else (system errors) becomes a Hebrew line. */
+    static String msg(Throwable e) {
+        String m = e.getMessage();
+        if (m != null && m.matches("(?s).*[\\u05d0-\\u05ea].*")) return m;
+        return e instanceof java.io.IOException ? "אין חיבור לרשת או לטויה" : "שגיאה לא צפויה";
     }
 
     static String hex(byte[] b) {
@@ -162,7 +197,7 @@ final class Tuya {
         c.setRequestProperty("sign_method", "HMAC-SHA256");
         c.setRequestProperty("t", t);
         c.setRequestProperty("nonce", nonce);
-        c.setRequestProperty("lang", "zh");
+        c.setRequestProperty("lang", "en");
         if (!tok.isEmpty()) c.setRequestProperty("access_token", tok);
         if (data.length > 0) {
             c.setDoOutput(true);
@@ -178,7 +213,7 @@ final class Tuya {
             in.close();
         }
         String text = buf.toString("UTF-8");
-        if (code >= 400) throw new Exception("HTTP " + code + ": " + text);
+        if (code >= 400) throw new Exception("השרת של טויה החזיר שגיאה (" + code + ")");
         return new JSONObject(text);
     }
 
@@ -204,8 +239,12 @@ final class Tuya {
         return r;
     }
 
-    JSONObject feed(int portions) throws Exception {
-        String body = "{\"commands\":[{\"code\":\"manual_feed\",\"value\":" + portions + "}]}";
-        return call("POST", "/v1.0/iot-03/devices/" + deviceId + "/commands", null, body);
+    /** Sends one property to the feeder (its DP codes have no standard instruction, so v2.0 properties). */
+    JSONObject send(String code, Object value) throws Exception {
+        String props = new JSONObject().put(code, value).toString();
+        return call("POST", "/v2.0/cloud/thing/" + deviceId + "/shadow/properties/issue", null,
+                new JSONObject().put("properties", props).toString());
     }
+
+    JSONObject feed(int portions) throws Exception { return send("feed_publish", portions); }
 }

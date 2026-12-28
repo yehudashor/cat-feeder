@@ -1,4 +1,4 @@
-package local.feeder;
+package com.yehudashor.catfeeder;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -38,7 +38,7 @@ import org.json.JSONObject;
 /** Global floating round button: one tap dispenses 1 portion. */
 public class OverlayService extends Service {
     static volatile boolean running = false;
-    static final String ACTION_STOP = "local.feeder.STOP_OVERLAY";
+    static final String ACTION_STOP = "com.yehudashor.catfeeder.STOP_OVERLAY";
     private static final String CHANNEL = "overlay";
     private static final long COOLDOWN_MS = 5000;
 
@@ -68,7 +68,7 @@ public class OverlayService extends Service {
         startInForeground();
         if (button == null) {
             if (!Settings.canDrawOverlays(this)) {
-                Toast.makeText(this, "没有悬浮窗权限", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "אין הרשאה להציג מעל אפליקציות אחרות", Toast.LENGTH_LONG).show();
                 stopSelf();
                 return START_NOT_STICKY;
             }
@@ -81,7 +81,7 @@ public class OverlayService extends Service {
     private void startInForeground() {
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(
-                new NotificationChannel(CHANNEL, "悬浮喂食按钮", NotificationManager.IMPORTANCE_LOW));
+                new NotificationChannel(CHANNEL, "כפתור האכלה צף", NotificationManager.IMPORTANCE_LOW));
         PendingIntent stop = PendingIntent.getService(this, 1,
                 new Intent(this, OverlayService.class).setAction(ACTION_STOP),
                 PendingIntent.FLAG_IMMUTABLE);
@@ -89,11 +89,11 @@ public class OverlayService extends Service {
                 new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_paw)
-                .setContentTitle("悬浮喂食按钮已开启")
-                .setContentText("点按钮喂 1 份，拖动可移动位置")
+                .setContentTitle("כפתור ההאכלה הצף פועל")
+                .setContentText("נגיעה מוציאה מנה אחת, גרירה מזיזה את הכפתור")
                 .setContentIntent(open)
                 .setOngoing(true)
-                .addAction(new Notification.Action.Builder(null, "关闭悬浮窗", stop).build())
+                .addAction(new Notification.Action.Builder(null, "כיבוי הכפתור הצף", stop).build())
                 .build();
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
@@ -186,9 +186,9 @@ public class OverlayService extends Service {
             String err = null;
             try {
                 JSONObject r = Tuya.load(this).feed(1);
-                if (!r.optBoolean("success")) err = r.optInt("code") + " " + r.optString("msg");
+                if (!r.optBoolean("success")) err = Tuya.describe(r);
             } catch (Exception e) {
-                err = e.getMessage();
+                err = Tuya.msg(e);
             }
             final String error = err;
             main.post(() -> {
@@ -196,10 +196,10 @@ public class OverlayService extends Service {
                 if (error == null) {
                     button.setState(FeedButton.DONE);
                     button.performHapticFeedback(HapticFeedbackConstants.CONFIRM);
-                    Toast.makeText(this, "已下发：喂食 1 份", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "נשלח: מנה אחת", Toast.LENGTH_SHORT).show();
                 } else {
                     button.setState(FeedButton.FAILED);
-                    Toast.makeText(this, "喂食失败：" + error, Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "ההאכלה נכשלה: " + error, Toast.LENGTH_LONG).show();
                 }
                 main.postDelayed(() -> { if (button != null) button.setState(FeedButton.IDLE); },
                         error == null ? COOLDOWN_MS : 2500);
@@ -233,7 +233,7 @@ public class OverlayService extends Service {
             fg.setColor(Color.WHITE);
             fg.setTextAlign(Paint.Align.CENTER);
             fg.setFakeBoldText(true);
-            setContentDescription("喂 1 份");
+            setContentDescription("האכלת מנה אחת");
         }
 
         void setState(int s) { state = s; invalidate(); }
@@ -259,7 +259,7 @@ public class OverlayService extends Service {
             if (state == IDLE || state == SENDING) {
                 drawPaw(c, w / 2, h / 2 - r * 0.16f, r * 0.62f);
                 fg.setTextSize(r * 0.30f);
-                c.drawText(state == SENDING ? "…" : "1 份", w / 2, h / 2 + r * 0.52f, fg);
+                c.drawText(state == SENDING ? "…" : "מנה", w / 2, h / 2 + r * 0.52f, fg);
             } else {
                 fg.setTextSize(r * 0.9f);
                 String t = state == DONE ? "✓" : "!";

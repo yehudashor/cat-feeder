@@ -1,4 +1,4 @@
-package local.feeder;
+package com.yehudashor.catfeeder;
 
 import android.Manifest;
 import android.app.Activity;
@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
         if (overlayPending) {
             overlayPending = false;
             if (Settings.canDrawOverlays(this)) OverlayService.start(this);
-            else Toast.makeText(this, "没有获得悬浮窗权限", Toast.LENGTH_SHORT).show();
+            else Toast.makeText(this, "לא התקבלה הרשאה להציג מעל אפליקציות אחרות", Toast.LENGTH_SHORT).show();
         }
         if (web != null) web.postDelayed(this::notifyOverlay, 300);
         if (web != null) web.evaluateJavascript("window.onAppResume && onAppResume()", null);
@@ -90,7 +90,7 @@ public class MainActivity extends Activity {
             configError = null;
         } catch (Exception e) {
             tuya = null;
-            configError = e.getMessage();
+            configError = Tuya.msg(e);
         }
     }
 
@@ -109,12 +109,12 @@ public class MainActivity extends Activity {
         }
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            // Only for the "关闭悬浮窗" notification; the overlay works without it.
+            // Only for the overlay-off notification; the overlay works without it.
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         }
         if (!Settings.canDrawOverlays(this)) {
             overlayPending = true;
-            Toast.makeText(this, "请允许「喂食器」显示在其他应用上层，然后返回", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "אשר למאכיל החתולים להופיע מעל אפליקציות אחרות, ואז חזור", Toast.LENGTH_LONG).show();
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:" + getPackageName())));
             return;
@@ -128,7 +128,7 @@ public class MainActivity extends Activity {
     }
 
     private void handleShortcut(Intent intent) {
-        if (intent == null || !"local.feeder.FEED".equals(intent.getAction())) return;
+        if (intent == null || !"com.yehudashor.catfeeder.FEED".equals(intent.getAction())) return;
         String v = intent.getStringExtra("portions");
         intent.setAction(Intent.ACTION_MAIN); // don't re-run on recreate
         final int n;
@@ -141,10 +141,9 @@ public class MainActivity extends Activity {
             String msg;
             try {
                 JSONObject r = tuya.feed(n);
-                msg = r.optBoolean("success") ? "已下发：喂食 " + n + " 份"
-                        : "喂食失败: " + r.optInt("code") + " " + r.optString("msg");
+                msg = r.optBoolean("success") ? "נשלח: " + n + " מנות" : "ההאכלה נכשלה: " + Tuya.describe(r);
             } catch (Exception e) {
-                msg = "喂食失败: " + e.getMessage();
+                msg = "ההאכלה נכשלה: " + Tuya.msg(e);
             }
             final String m = msg;
             runOnUiThread(() -> {
@@ -158,12 +157,12 @@ public class MainActivity extends Activity {
     private JSONObject credentials(String accessId, String secret, String endpoint) throws Exception {
         accessId = accessId == null ? "" : accessId.trim();
         secret = secret == null ? "" : secret.trim();
-        if (accessId.isEmpty()) throw new Exception("请填写 Access ID");
-        if (!Tuya.knownEndpoint(endpoint)) throw new Exception("请选择数据中心");
+        if (accessId.isEmpty()) throw new Exception("חסר מזהה הגישה");
+        if (!Tuya.knownEndpoint(endpoint)) throw new Exception("בחר מרכז נתונים");
         if (secret.isEmpty()) {
             JSONObject old = Tuya.readConfig(this);
             if (old == null || !accessId.equals(old.optString("access_id")) || old.optString("access_secret").isEmpty()) {
-                throw new Exception("请填写 Access Secret");
+                throw new Exception("חסר המפתח הסודי");
             }
             secret = old.optString("access_secret");
         }
@@ -213,7 +212,7 @@ public class MainActivity extends Activity {
                     JSONObject conf = credentials(accessId, secret, endpoint);
                     out.put("devices", new Tuya(conf).listDevices());
                 } catch (Exception e) {
-                    try { out.put("error", String.valueOf(e.getMessage())); } catch (Exception ignored) { }
+                    try { out.put("error", Tuya.msg(e)); } catch (Exception ignored) { }
                 }
                 reply(id, out.toString());
             });
@@ -223,7 +222,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String saveConfig(String accessId, String secret, String endpoint, String deviceId, String deviceName) {
             try {
-                if (deviceId == null || deviceId.trim().isEmpty()) throw new Exception("请先选择一台喂食器");
+                if (deviceId == null || deviceId.trim().isEmpty()) throw new Exception("בחר קודם מאכיל");
                 JSONObject conf = credentials(accessId, secret, endpoint);
                 conf.put("device_id", deviceId.trim()).put("device_name", deviceName == null ? "" : deviceName);
                 JSONObject old = Tuya.readConfig(MainActivity.this);
@@ -236,7 +235,7 @@ public class MainActivity extends Activity {
                 }
                 return configError == null ? "" : configError;
             } catch (Exception e) {
-                return String.valueOf(e.getMessage());
+                return Tuya.msg(e);
             }
         }
 
@@ -277,7 +276,7 @@ public class MainActivity extends Activity {
                     reply(id, r.toString());
                 } catch (Exception e) {
                     JSONObject err = new JSONObject();
-                    try { err.put("success", false).put("msg", String.valueOf(e.getMessage())); }
+                    try { err.put("success", false).put("msg", Tuya.msg(e)); }
                     catch (Exception ignored) { }
                     reply(id, err.toString());
                 }
@@ -297,7 +296,7 @@ public class MainActivity extends Activity {
                     reply(id, h.toString());
                 } catch (Exception e) {
                     JSONObject err = new JSONObject();
-                    try { err.put("error", String.valueOf(e.getMessage())); } catch (Exception ignored) { }
+                    try { err.put("error", Tuya.msg(e)); } catch (Exception ignored) { }
                     reply(id, err.toString());
                 }
             });

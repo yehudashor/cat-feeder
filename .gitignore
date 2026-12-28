@@ -22,3 +22,6 @@ __pycache__/
 
 # release artifacts (uploaded to GitHub Releases, not committed)
 release/
+dist/
+node_modules/
+graphify-out/

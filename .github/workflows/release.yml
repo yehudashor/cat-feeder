@@ -1,0 +1,79 @@
+name: Release APK
+# Tag v<versionName> → tests → APK signed with Yehuda's one key → GitHub Release (Obtainium updates the phone).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  # The one signing certificate of all of Yehuda's apps. Never change the key: Android refuses updates signed differently.
+  CERT_SHA256: 9dc568a330b4af07c2eef952d607fd68c8f5b524d62dfe0d2b1ff64e8ca4df4d
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - name: Tag must match the manifest's versionName
+        run: |
+          V=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' FeederAndroid/AndroidManifest.xml)
+          [ "${GITHUB_REF_NAME#v}" = "$V" ] || { echo "tag $GITHUB_REF_NAME != manifest $V"; exit 1; }
+      - run: npm ci && npx playwright install --with-deps chromium && npm test
+
+  apk:
+    # Signing secrets live only in this job; it runs no npm scripts and signs only the committed sources.
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with: { distribution: temurin, java-version: 17 }
+      - name: Android SDK (runner's preinstalled SDK + platform 35 / build-tools 35)
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          SM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SM" --licenses > /dev/null || true
+          [ -d "$SDK/platforms/android-35" ] || "$SM" --install "platforms;android-35"
+          [ -d "$SDK/build-tools/35.0.0" ] || "$SM" --install "build-tools;35.0.0"
+      - name: Build and verify signed APK
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE_B64" ] || { echo "Missing secret KEYSTORE_B64"; exit 1; }
+          umask 077
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          export KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
+          [ -n "$KEY_PASSWORD" ] || unset KEY_PASSWORD
+          bash FeederAndroid/build.sh
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/apksigner" verify --print-certs dist/*.apk | tee certs.txt
+          grep -q "$CERT_SHA256" certs.txt || { echo "unexpected signing certificate"; exit 1; }
+          "$BT/aapt2" dump badging dist/*.apk | head -1
+      - name: Delete keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: { name: apk, path: dist/*.apk, if-no-files-found: error }
+
+  publish:
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { name: apk, path: dist }
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        with:
+          files: dist/*.apk
+          generate_release_notes: true
