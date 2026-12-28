@@ -3,7 +3,8 @@
 //   [2 hex: weekday mask][2: hour][2: minute][2: portions][1: on/off][6: unknown, kept exactly as it came]
 // shortcut: weekday bits assumed Monday = 0x40 … Sunday = 0x01 (as in Tuya's meal_plan) and never seen on
 // this feeder with a single day; verify with one Monday-only meal before trusting per-day meals.
-const REC = 15, REST = "000000", MAX_MEALS = 15, MAX_PORTIONS = 12;
+const REC = 15, REST = "000000", MAX_MEALS = 15, MAX_PORTIONS = 9;
+// shortcut: portions of two digits (decimal or hex?) were never seen on the feeder; raise MAX_PORTIONS after one is read back
 const bit = d => 1 << (6 - d);                      // d: 0 = Monday … 6 = Sunday
 function decodePlan(s) {
   s = s || "";
@@ -31,7 +32,7 @@ function encodePlan(list) {
 const byTime = (a, b) => a.hour * 60 + a.minute - b.hour * 60 - b.minute;
 // "07:00, 12:30 19" -> [{hour, minute}], bad pieces are dropped
 function parseTimes(text) {
-  return (text.match(/\d{1,2}(?:[:.]\d{2})?/g) || []).map(t => { const [h, m = 0] = t.split(/[:.]/).map(Number); return { hour: h, minute: m }; })
+  return (text.match(/(?<!\d)\d{1,2}(?:[:.]\d{2})?(?![\d:.])/g) || []).map(t => { const [h, m = 0] = t.split(/[:.]/).map(Number); return { hour: h, minute: m }; })
     .filter(t => t.hour <= 23 && t.minute <= 59);
 }
 if (typeof module !== "undefined") module.exports = { decodePlan, encodePlan, byTime, parseTimes };

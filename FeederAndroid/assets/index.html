@@ -170,7 +170,7 @@
   .chartbox svg { display: block; width: 100%; }
   .chartbox text { fill: var(--muted); font-size: 11px; font-family: "Nunito", system-ui, sans-serif; }
   .tip {
-    position: absolute; top: 0; transform: translateX(-50%); background: var(--ink); color: var(--bg);
+    direction: rtl; position: absolute; top: 0; transform: translateX(-50%); background: var(--ink); color: var(--bg);
     border-radius: 10px; padding: 6px 10px; font-size: 12px; white-space: nowrap; pointer-events: none; line-height: 1.4;
   }
   .tip b { display: block; font-size: 13px; }
@@ -502,15 +502,16 @@ const dayBtns = has => DAYORD.map(j => `<button class="day ${has(j) ? "on" : ""}
 const sig = l => { try { return l.map(m => encodePlan([m])).sort().join(""); } catch (e) { return "?" + JSON.stringify(l); } };
 
 // ---------- state ----------
+let loaded = false;   // true once the feeder's own plan was read; without it nothing is written
 let saved = [], meals = [], savedRaw = null, openMeal = null, selMode = false, busy = false;
 const sel = new Set();
 let portions = 1, phase = "idle", device = null, status = {};
-let hist = [];
+let hist = [], histOk = true;   // histOk: the last sync of the log worked
 const dirty = () => sig(meals) !== sig(saved);
 
 function flash(text, err) {
   const m = $("msg");
-  m.textContent = text;
+  m.textContent = /[א-ת]/.test(text || "") ? text : "שגיאה לא צפויה";
   m.className = "msg " + (err ? "err" : "ok");
   clearTimeout(flash.t);
   flash.t = setTimeout(() => { m.className = "msg"; }, err ? 6000 : 2500);
@@ -549,8 +550,8 @@ function renderFeedTab() {
   const recs = todayRecords(), p = recs.reduce((a, r) => a + r.n, 0);
   $("todayP").textContent = p;
   const last = recs[recs.length - 1];
-  $("todaySub").textContent = recs.length ? `${F(recs.length)} · אחרונה ב־${pad(new Date(last.t).getHours())}:${pad(new Date(last.t).getMinutes())}` : "עוד אין האכלות היום";
-  $("title").textContent = p === 0 ? "עוד לא אכלו היום" : p >= 3 ? "אכלו יפה היום" : "אכלו קצת היום";
+  $("todaySub").textContent = recs.length ? `${F(recs.length)} · אחרונה ב־${pad(new Date(last.t).getHours())}:${pad(new Date(last.t).getMinutes())}` : histOk ? "עוד אין האכלות היום" : "היומן לא זמין כרגע";
+  $("title").textContent = !histOk ? "מאכיל החתולים" : p === 0 ? "עוד לא אכלו היום" : p >= 3 ? "אכלו יפה היום" : "אכלו קצת היום";
 
   // today's meals: ✓ eaten (a feed within -5…+20 min), clock = later, dash = switched off, ! = no record
   const wd = (now.getDay() + 6) % 7;
@@ -561,7 +562,7 @@ function renderFeedTab() {
     if (!m.enabled) { cls = "off"; icon = I.dash(16); }
     else if (at > now.getTime()) { cls = "todo"; icon = I.clock(16); }
     else if (recs.some(r => r.t >= at - 300000 && r.t <= at + 1200000)) { icon = `<span style="color:var(--primary);display:flex">${I.check(16)}</span>`; }
-    else { cls = "todo"; icon = I.bang(16); }
+    else { cls = "todo"; icon = histOk ? I.bang(16) : I.clock(16); }
     return `<div class="tick ${cls}">${icon}<span class="num">${pad(m.hour)}:${pad(m.minute)}</span></div>`;
   }).join("") : '<div class="empty" style="grid-column:1/-1">אין ארוחות מתוזמנות היום</div>';
 
@@ -660,6 +661,7 @@ function renderMeals() {
         <div style="display:flex;flex-direction:column;gap:8px"><span class="elabel">ימים</span><div class="days">${dayBtns(j => m.days.includes(j))}</div></div>
         <div class="erow"><button class="del">מחיקה</button><button class="link dup">שכפול</button></div>`;
       ed.querySelector("input").onchange = e => {
+        if (!e.target.value) return;   // the picker's "clear" gives an empty value
         const [h, mi] = e.target.value.split(":").map(Number);
         if (!isNaN(h)) { m.hour = h; m.minute = mi; renderMeals(); }
       };
@@ -746,11 +748,12 @@ async function readStatus() {
   if (!r.success) throw new Error(`קריאת המצב נכשלה: ${why(r)}`);
   return Object.fromEntries(r.result.properties.map(s => [s.code, s.value]));
 }
-async function writePlan(raw, label) {
+async function writePlan(raw, label, backup) {
   setBusy(true);
   try {
     const r = await sendProp("schedule", raw);
     if (!r.success) throw new Error(`השמירה נכשלה: ${why(r)}`);
+    if (backup != null) pushBackup(backup);   // kept as soon as the feeder took the new plan, even if the read-back is late
     for (let i = 0; i < 5; i++) {
       await sleep(1500);
       const st = await readStatus();
@@ -768,9 +771,9 @@ async function writePlan(raw, label) {
 }
 async function save() {
   let raw;
+  if (!loaded) { flash("הלוח עוד לא נקרא מהמאכיל. רענן קודם", true); return; }
   try { raw = encodePlan([...meals].sort(byTime)); } catch (e) { flash(e.message, true); return; }
-  const before = savedRaw;
-  if (await writePlan(raw, "הלוח נשמר במאכיל") && before !== null) pushBackup(before);
+  await writePlan(raw, "הלוח נשמר במאכיל", savedRaw);
 }
 async function undo() {
   const b = backups(), last = b.pop();
@@ -788,7 +791,8 @@ let hMonth = monthStart(new Date()), hSelDay = dayStart(new Date()), histSyncedA
 
 async function loadHistory(sync) {
   const r = await histCall(sync);
-  if (r.error) { if (sync) flash("סנכרון היומן נכשל: " + r.error, true); return; }
+  if (r.error) { histOk = false; renderFeedTab(); if (sync && tab === "hist") flash("סנכרון היומן נכשל: " + r.error, true); return; }
+  histOk = true;
   hist = (r.records || []).map(x => ({ t: x.t, n: x.n, manual: x.src === "manual" })).sort((a, b) => a.t - b.t);
   histSyncedAt = r.synced_at || 0;
   renderFeedTab();
@@ -993,6 +997,7 @@ function saveSetup() {
   const err = Native.saveConfig($("fId").value, $("fSecret").value, $("fDc").value, d.id, d.name || "");
   $("fSecret").value = "";
   if (err) { flash(err, true); return; }
+  if (!setupSummary || d.id !== setupSummary.deviceId) localStorage.removeItem("plan_backups");   // another feeder's plans
   location.reload();
 }
 
@@ -1007,11 +1012,13 @@ async function refresh() {
     if (info.success) device = { online: !!(info.result.is_online ?? info.result.online), name: info.result.name };
     status = st;
     renderState();
+    loaded = false;
     if (typeof st.schedule !== "string") throw new Error("המאכיל לא החזיר לוח ארוחות");   // a missing plan is never an empty one
     savedRaw = st.schedule;
     const parsed = decodePlan(savedRaw);
     if (!dirty()) meals = JSON.parse(JSON.stringify(parsed));
     saved = parsed;
+    loaded = true;
     renderMeals();
     renderFeedTab();
   } catch (e) {
@@ -1039,6 +1046,7 @@ $("clearCfg").onclick = e => {   // two taps instead of a system dialog, which w
     return;
   }
   Native.clearConfig();
+  localStorage.removeItem("plan_backups");
   location.reload();
 };
 $("openTuya").onclick = () => Native.openTuyaSite();

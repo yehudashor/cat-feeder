@@ -63,7 +63,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Native");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
-        handleShortcut(getIntent());
+        if (state == null) handleShortcut(getIntent());   // a restored activity must not feed again
     }
 
     @Override
@@ -133,6 +133,7 @@ public class MainActivity extends Activity {
         intent.setAction(Intent.ACTION_MAIN); // don't re-run on recreate
         final int n;
         try { n = Integer.parseInt(v == null ? "1" : v); } catch (NumberFormatException e) { return; }
+        if (n < 1 || n > 4) return;   // the activity is exported: any app can send this intent
         if (tuya == null) {
             Toast.makeText(this, configError, Toast.LENGTH_LONG).show();
             return;
@@ -141,7 +142,7 @@ public class MainActivity extends Activity {
             String msg;
             try {
                 JSONObject r = tuya.feed(n);
-                msg = r.optBoolean("success") ? "נשלח: " + n + " מנות" : "ההאכלה נכשלה: " + Tuya.describe(r);
+                msg = r.optBoolean("success") ? (n == 1 ? "נשלח: מנה אחת" : "נשלח: " + n + " מנות") : "ההאכלה נכשלה: " + Tuya.describe(r);
             } catch (Exception e) {
                 msg = "ההאכלה נכשלה: " + Tuya.msg(e);
             }

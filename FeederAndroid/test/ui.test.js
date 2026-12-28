@@ -47,6 +47,12 @@ const { chromium } = require("playwright"), path = require("path"), assert = req
   await pg.click("#nav-hist"); await noLatin("history"); await shot("4-history");
   await pg.click("#nav-feed"); await pg.click("#openSettings"); await noLatin("settings"); await shot("5-settings");
   await pg.click("#changeCfg"); await noLatin("setup form"); await shot("6-setup");
+  // a plan that could not be read is never overwritten
+  await pg.evaluate(() => { window.__dev.schedule = "garbage"; window.__dev.sent.length = 0; });
+  await pg.click("#setupClose"); await pg.click("#refresh"); await pg.click("#nav-plan"); await pg.click("#add"); await pg.click("#save");
+  await pg.waitForTimeout(500);
+  assert.strictEqual(await pg.evaluate(() => window.__dev.schedule), "garbage");
+  assert.strictEqual(await pg.evaluate(() => window.__dev.sent.length), 0);
   assert.deepStrictEqual(errs, []);
   await b.close(); console.log("ok");
 })().catch(e => { console.error(e); process.exit(1); });

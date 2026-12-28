@@ -60,7 +60,13 @@ final class Tuya {
     static JSONObject readConfig(Context ctx) throws Exception {
         File f = configFile(ctx);
         if (!f.exists()) return null;
-        return new JSONObject(new String(crypt(false, readAll(f)), StandardCharsets.UTF_8));
+        try {
+            return new JSONObject(new String(crypt(false, readAll(f)), StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            // Unreadable (e.g. copied to a new phone, where the Keystore key did not come along): start over.
+            f.delete();
+            return null;
+        }
     }
 
     /** The config file is AES-GCM encrypted with a key that never leaves the Android Keystore. */
